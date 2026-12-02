@@ -1,10 +1,16 @@
-# Crea l'APK firmato e lo allega alla Release di GitHub
-# ogni volta che pubblichi un tag di versione (es. v0.2.0).
+# Crea l'APK firmato e lo allega alla Release di GitHub:
+# - in automatico quando pubblichi un tag di versione (es. v0.2.0)
+# - oppure a mano: Actions → Release APK → Run workflow, indicando il tag
 name: Release APK
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag da pubblicare (es. v0.2.0). Deve esistere già su GitHub.'
+        required: true
 
 permissions:
   contents: write
@@ -14,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
+      TAG: ${{ inputs.tag || github.ref_name }}
       # I secrets passano come variabili d'ambiente: così password con
       # caratteri speciali ($, `, ", spazi) arrivano intatte.
       KS_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -22,6 +29,8 @@ jobs:
       KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}   # compila esattamente il codice del tag
 
       - uses: actions/setup-java@v5
         with:
@@ -56,9 +65,10 @@ jobs:
       - run: flutter build apk --release
 
       - name: Rinomina l'APK
-        run: mv build/app/outputs/flutter-apk/app-release.apk "StashClub-${GITHUB_REF_NAME}.apk"
+        run: mv build/app/outputs/flutter-apk/app-release.apk "StashClub-${TAG}.apk"
 
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
           files: StashClub-*.apk
           generate_release_notes: true
