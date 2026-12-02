@@ -1,0 +1,74 @@
+name: stash_club
+description: "Stash Club — Collect. Flex. Stash in. Unofficial companion tracker for the collectible cards of GTA VI."
+publish_to: 'none'
+version: 0.2.0+2
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  # Generano icone e schermata di avvio native (si lanciano a mano, vedi sotto).
+  flutter_launcher_icons: ^0.14.0
+  flutter_native_splash: ^2.4.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/catalog.json
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Playfair
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-Italic.ttf
+          style: italic
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: Barlow
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/BarlowCondensed-BoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf
+          weight: 800
+          style: italic
+    - family: Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono.ttf
+
+# Icona dell'app:  dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/brand/icon.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "assets/brand/icon_background.png"
+  adaptive_icon_foreground: "assets/brand/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/brand/icon_monochrome.png"
+  min_sdk_android: 21
+
+# Schermata di avvio:  dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#0B0A0A"
+  image: assets/brand/splash_logo_legacy.png
+  android_12:
+    color: "#0B0A0A"
+    icon_background_color: "#0B0A0A"
+    image: assets/brand/splash_logo.png
+  ios: true
+  android: true
+  fullscreen: false

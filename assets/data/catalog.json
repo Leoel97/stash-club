@@ -1,0 +1,930 @@
+{
+ "version": 1,
+ "note": "Card names and colours from community guides (Dec 2026). Card numbers are provisional, not the in-game numbering.",
+ "sets": [
+  {
+   "id": "fla",
+   "name": "Vice City Flamingos",
+   "team": "FLAMINGOS",
+   "size": 24,
+   "color": "#F27A9E",
+   "cards": [
+    {
+     "id": "fla-01",
+     "number": 1,
+     "name": "Julian Cruz",
+     "colour": "GOLD"
+    },
+    {
+     "id": "fla-02",
+     "number": 2,
+     "name": "Mateo Caballero",
+     "colour": "SILVER"
+    },
+    {
+     "id": "fla-03",
+     "number": 3,
+     "name": "Ulysses Whitlock",
+     "colour": "SILVER"
+    },
+    {
+     "id": "fla-04",
+     "number": 4,
+     "name": "Angel Cienfuegos",
+     "colour": "SILVER"
+    },
+    {
+     "id": "fla-05",
+     "number": 5,
+     "name": "Charlie Spears",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "fla-06",
+     "number": 6,
+     "name": "Elias Delgado",
+     "colour": "SILVER"
+    },
+    {
+     "id": "fla-07",
+     "number": 7,
+     "name": "Harold Toye",
+     "colour": "PINK"
+    },
+    {
+     "id": "fla-08",
+     "number": 8,
+     "name": "Sammy Wordsworth",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "fla-09",
+     "number": 9,
+     "name": "Julian Hall",
+     "colour": "UNKNOWN"
+    }
+   ]
+  },
+  {
+   "id": "nar",
+   "name": "Vice City Narcos",
+   "team": "NARCOS",
+   "size": 24,
+   "color": "#6FD3B8",
+   "cards": [
+    {
+     "id": "nar-01",
+     "number": 1,
+     "name": "Kyle Lewicki",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "nar-02",
+     "number": 2,
+     "name": "Leroy Rook",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nar-03",
+     "number": 3,
+     "name": "Nicky Mcvee",
+     "colour": "SILVER"
+    }
+   ]
+  },
+  {
+   "id": "man",
+   "name": "Vice City Manatees",
+   "team": "MANATEES",
+   "size": 24,
+   "color": "#7FB6E6",
+   "cards": [
+    {
+     "id": "man-01",
+     "number": 1,
+     "name": "Delord Nathan Alford",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "man-02",
+     "number": 2,
+     "name": "Tusi Taufua",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "man-03",
+     "number": 3,
+     "name": "Anthony Ross",
+     "colour": "DUSTY_PINK"
+    },
+    {
+     "id": "man-04",
+     "number": 4,
+     "name": "Dominic Brizzolato",
+     "colour": "GOLD"
+    },
+    {
+     "id": "man-05",
+     "number": 5,
+     "name": "John Morgan",
+     "colour": "GREEN"
+    },
+    {
+     "id": "man-06",
+     "number": 6,
+     "name": "Makeek River",
+     "colour": "GOLD"
+    },
+    {
+     "id": "man-07",
+     "number": 7,
+     "name": "Reggie Pierce",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "man-08",
+     "number": 8,
+     "name": "Tusi Taurua",
+     "colour": "SILVER"
+    }
+   ]
+  },
+  {
+   "id": "cdf",
+   "name": "Vice City Club De Fútbol",
+   "team": "CLUB DE FÚTBOL",
+   "size": 30,
+   "color": "#F2B84B",
+   "cards": [
+    {
+     "id": "cdf-01",
+     "number": 1,
+     "name": "Ayokunumi Kasimu",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cdf-02",
+     "number": 2,
+     "name": "Ian Harris",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cdf-03",
+     "number": 3,
+     "name": "Ian Harris",
+     "colour": "PINK"
+    },
+    {
+     "id": "cdf-04",
+     "number": 4,
+     "name": "Badge",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cdf-05",
+     "number": 5,
+     "name": "Ian Harris",
+     "colour": "GOLD"
+    },
+    {
+     "id": "cdf-06",
+     "number": 6,
+     "name": "Leon Correo",
+     "colour": "GOLD"
+    },
+    {
+     "id": "cdf-07",
+     "number": 7,
+     "name": "Lupin de Juarez",
+     "colour": "UNKNOWN"
+    }
+   ]
+  },
+  {
+   "id": "swi",
+   "name": "Liberty City Swingers",
+   "team": "SWINGERS",
+   "size": 24,
+   "color": "#9BD06A",
+   "cards": [
+    {
+     "id": "swi-01",
+     "number": 1,
+     "name": "Garth Buxton",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "swi-02",
+     "number": 2,
+     "name": "Seo-Jun Kim",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "swi-03",
+     "number": 3,
+     "name": "Lalo Velasco",
+     "colour": "GOLD"
+    },
+    {
+     "id": "swi-04",
+     "number": 4,
+     "name": "Ichiro Yamada",
+     "colour": "SILVER"
+    },
+    {
+     "id": "swi-05",
+     "number": 5,
+     "name": "Ichiro Yamada",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "swi-06",
+     "number": 6,
+     "name": "Juan Carlos Garcia",
+     "colour": "UNKNOWN"
+    }
+   ]
+  },
+  {
+   "id": "pen",
+   "name": "Liberty City Penetrators",
+   "team": "PENETRATORS",
+   "size": 24,
+   "color": "#B58CFF",
+   "cards": [
+    {
+     "id": "pen-01",
+     "number": 1,
+     "name": "Alexander Avain",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pen-02",
+     "number": 2,
+     "name": "Alexander Avain",
+     "colour": "BLUE"
+    },
+    {
+     "id": "pen-03",
+     "number": 3,
+     "name": "Remy Herbert",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pen-04",
+     "number": 4,
+     "name": "Remy Herbert",
+     "colour": "NAVY_BLUE"
+    },
+    {
+     "id": "pen-05",
+     "number": 5,
+     "name": "Rion Yapa",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pen-06",
+     "number": 6,
+     "name": "Demario Richardson",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pen-07",
+     "number": 7,
+     "name": "D'Angelou Miles",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pen-08",
+     "number": 8,
+     "name": "Noah Marcus",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pen-09",
+     "number": 9,
+     "name": "Noah Marcus",
+     "colour": "BRONZE"
+    }
+   ]
+  },
+  {
+   "id": "wra",
+   "name": "Liberty City Wrath",
+   "team": "WRATH",
+   "size": 24,
+   "color": "#E0645A",
+   "cards": [
+    {
+     "id": "wra-01",
+     "number": 1,
+     "name": "Alvin Orlowski",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "wra-02",
+     "number": 2,
+     "name": "Anthony Poke II",
+     "colour": "RED"
+    },
+    {
+     "id": "wra-03",
+     "number": 3,
+     "name": "Robbie Stine",
+     "colour": "SILVER"
+    },
+    {
+     "id": "wra-04",
+     "number": 4,
+     "name": "Robbie Stine",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "wra-05",
+     "number": 5,
+     "name": "Dartanyon Pearson",
+     "colour": "UNKNOWN"
+    }
+   ]
+  },
+  {
+   "id": "cor",
+   "name": "Los Santos Corkers",
+   "team": "CORKERS",
+   "size": 24,
+   "color": "#E8C15A",
+   "cards": [
+    {
+     "id": "cor-01",
+     "number": 1,
+     "name": "Aoi Watanabe",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cor-02",
+     "number": 2,
+     "name": "Victor Maravilla",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cor-03",
+     "number": 3,
+     "name": "Franklin Turner",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "cor-04",
+     "number": 4,
+     "name": "Franklin Turner",
+     "colour": "GOLD"
+    },
+    {
+     "id": "cor-05",
+     "number": 5,
+     "name": "Carlos Larios",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "cor-06",
+     "number": 6,
+     "name": "Jonah Clemmons",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cor-07",
+     "number": 7,
+     "name": "Xavier Gomez",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cor-08",
+     "number": 8,
+     "name": "Miguel Ayala",
+     "colour": "UNKNOWN"
+    }
+   ]
+  },
+  {
+   "id": "pan",
+   "name": "Los Santos Panic",
+   "team": "PANIC",
+   "size": 24,
+   "color": "#8FA8FF",
+   "cards": [
+    {
+     "id": "pan-01",
+     "number": 1,
+     "name": "Marquise Bernard",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pan-02",
+     "number": 2,
+     "name": "Nikkander Orlov",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pan-03",
+     "number": 3,
+     "name": "Terrance Ericks",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "pan-04",
+     "number": 4,
+     "name": "Terrance Ericks",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pan-05",
+     "number": 5,
+     "name": "Chibuike Bello",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pan-06",
+     "number": 6,
+     "name": "Santiago Lopez",
+     "colour": "STANDARD"
+    }
+   ]
+  },
+  {
+   "id": "pou",
+   "name": "Los Santos Pounders",
+   "team": "POUNDERS",
+   "size": 24,
+   "color": "#F08A5A",
+   "cards": [
+    {
+     "id": "pou-01",
+     "number": 1,
+     "name": "Sione Apa",
+     "colour": "RED"
+    },
+    {
+     "id": "pou-02",
+     "number": 2,
+     "name": "Maximus Goldbart",
+     "colour": "YELLOW"
+    },
+    {
+     "id": "pou-03",
+     "number": 3,
+     "name": "Laki Maivia",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "pou-04",
+     "number": 4,
+     "name": "Laki Maiva",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pou-05",
+     "number": 5,
+     "name": "Bingo Johnson",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pou-06",
+     "number": 6,
+     "name": "Granian Beach",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pou-07",
+     "number": 7,
+     "name": "Lionel Taber",
+     "colour": "UNKNOWN"
+    }
+   ]
+  },
+  {
+   "id": "byw",
+   "name": "Backyard Wrestling",
+   "team": "BACKYARD",
+   "size": 12,
+   "color": "#D9D2C5",
+   "cards": [
+    {
+     "id": "byw-01",
+     "number": 1,
+     "name": "J.D. Wild",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-02",
+     "number": 2,
+     "name": "Blood Smith",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-03",
+     "number": 3,
+     "name": "Chico Bonez",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-04",
+     "number": 4,
+     "name": "Judas Sterling",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-05",
+     "number": 5,
+     "name": "Shovel",
+     "colour": "UNKNOWN"
+    }
+   ]
+  },
+  {
+   "id": "ant",
+   "name": "America's Next Top Hooker",
+   "team": "TOP HOOKER",
+   "size": 24,
+   "color": "#FF9EC7",
+   "cards": [
+    {
+     "id": "ant-01",
+     "number": 1,
+     "name": "Kalvyn",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "ant-02",
+     "number": 2,
+     "name": "Chastity",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "ant-03",
+     "number": 3,
+     "name": "Kalisha",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ant-04",
+     "number": 4,
+     "name": "Angel",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "ant-05",
+     "number": 5,
+     "name": "Beverly",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ant-06",
+     "number": 6,
+     "name": "Crystal",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "ant-07",
+     "number": 7,
+     "name": "Dominant",
+     "colour": "UNKNOWN"
+    },
+    {
+     "id": "ant-08",
+     "number": 8,
+     "name": "Drake",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ant-09",
+     "number": 9,
+     "name": "Drake",
+     "colour": "GOLD"
+    },
+    {
+     "id": "ant-10",
+     "number": 10,
+     "name": "Drake",
+     "colour": "BRONZE"
+    }
+   ]
+  },
+  {
+   "id": "del",
+   "name": "Delights Dancers",
+   "team": "DELIGHTS",
+   "size": 18,
+   "color": "#F7A6D8",
+   "cards": [
+    {
+     "id": "del-01",
+     "number": 1,
+     "name": "Vicki",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-02",
+     "number": 2,
+     "name": "Harley",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-03",
+     "number": 3,
+     "name": "Amber",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-04",
+     "number": 4,
+     "name": "Tracy",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-05",
+     "number": 5,
+     "name": "Nevaeh",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-06",
+     "number": 6,
+     "name": "Chip",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-07",
+     "number": 7,
+     "name": "Cleo",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-08",
+     "number": 8,
+     "name": "Nicole",
+     "colour": "STANDARD"
+    }
+   ]
+  },
+  {
+   "id": "joh",
+   "name": "Jack of Hearts Dancers",
+   "team": "JACK OF HEARTS",
+   "size": 36,
+   "color": "#E8445A",
+   "cards": [
+    {
+     "id": "joh-01",
+     "number": 1,
+     "name": "Kadisha",
+     "colour": "PINK"
+    },
+    {
+     "id": "joh-02",
+     "number": 2,
+     "name": "Kelly",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "joh-03",
+     "number": 3,
+     "name": "Kelly",
+     "colour": "DEEP_RED"
+    },
+    {
+     "id": "joh-04",
+     "number": 4,
+     "name": "Christel",
+     "colour": "RED"
+    },
+    {
+     "id": "joh-05",
+     "number": 5,
+     "name": "Brianna Blue",
+     "colour": "RED"
+    },
+    {
+     "id": "joh-06",
+     "number": 6,
+     "name": "Brianna Blue",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "joh-07",
+     "number": 7,
+     "name": "Malena",
+     "colour": "RED"
+    },
+    {
+     "id": "joh-08",
+     "number": 8,
+     "name": "Malena",
+     "colour": "DEEP_RED"
+    },
+    {
+     "id": "joh-09",
+     "number": 9,
+     "name": "Lexi Campbell",
+     "colour": "GOLD"
+    },
+    {
+     "id": "joh-10",
+     "number": 10,
+     "name": "Monali$a",
+     "colour": "GOLD"
+    },
+    {
+     "id": "joh-11",
+     "number": 11,
+     "name": "Pricilla Pace",
+     "colour": "SILVER"
+    },
+    {
+     "id": "joh-12",
+     "number": 12,
+     "name": "Zaria \"Ri Ri\" Luckett",
+     "colour": "GOLD"
+    }
+   ]
+  },
+  {
+   "id": "nin",
+   "name": "Nine1Nine Dancers",
+   "team": "NINE1NINE",
+   "size": 36,
+   "color": "#C46BFF",
+   "cards": [
+    {
+     "id": "nin-01",
+     "number": 1,
+     "name": "Serena",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nin-02",
+     "number": 2,
+     "name": "Braelynn",
+     "colour": "DEEP_RED"
+    },
+    {
+     "id": "nin-03",
+     "number": 3,
+     "name": "Chrissie",
+     "colour": "PINK"
+    },
+    {
+     "id": "nin-04",
+     "number": 4,
+     "name": "Clarissa",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nin-05",
+     "number": 5,
+     "name": "Jesina",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nin-06",
+     "number": 6,
+     "name": "Lavinia",
+     "colour": "DEEP_RED"
+    }
+   ]
+  },
+  {
+   "id": "rat",
+   "name": "The Legends of Ratface",
+   "team": "RATFACE",
+   "size": 36,
+   "color": "#A3B86C",
+   "cards": [
+    {
+     "id": "rat-01",
+     "number": 1,
+     "name": "Illuminaughty",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-02",
+     "number": 2,
+     "name": "Illuminaughty",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-03",
+     "number": 3,
+     "name": "Captain Kreuks",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-04",
+     "number": 4,
+     "name": "The Ratster",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-05",
+     "number": 5,
+     "name": "Wokester",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-06",
+     "number": 6,
+     "name": "Silver Age Betrayal",
+     "colour": "PURPLE"
+    }
+   ]
+  },
+  {
+   "id": "rw",
+   "name": "Right Wing: America's Hero",
+   "team": "RIGHT WING",
+   "size": 36,
+   "color": "#5B8CFF",
+   "cards": [
+    {
+     "id": "rw-01",
+     "number": 1,
+     "name": "Flamer",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-02",
+     "number": 2,
+     "name": "Flamer",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-03",
+     "number": 3,
+     "name": "Right Wing",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-04",
+     "number": 4,
+     "name": "Great Uncle Sam and President Blunt",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-05",
+     "number": 5,
+     "name": "Right Wing vs Left Wing",
+     "colour": "RED"
+    }
+   ]
+  },
+  {
+   "id": "ecu",
+   "name": "Ed Comics Universe",
+   "team": "ED COMICS",
+   "size": 36,
+   "color": "#C9A2FF",
+   "cards": [
+    {
+     "id": "ecu-01",
+     "number": 1,
+     "name": "Side Effect",
+     "colour": "BLUE"
+    },
+    {
+     "id": "ecu-02",
+     "number": 2,
+     "name": "Dr. Placebo",
+     "colour": "BLUE"
+    },
+    {
+     "id": "ecu-03",
+     "number": 3,
+     "name": "Femi-Nemesis",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ecu-04",
+     "number": 4,
+     "name": "Femi-Nemesis",
+     "colour": "UNKNOWN"
+    },
+    {
+     "id": "ecu-05",
+     "number": 5,
+     "name": "Ratface",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "ecu-06",
+     "number": 6,
+     "name": "Funny Bones",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "ecu-07",
+     "number": 7,
+     "name": "General Surgeon",
+     "colour": "PINK"
+    }
+   ]
+  }
+ ]
+}
