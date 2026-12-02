@@ -27,7 +27,8 @@ class GoldPlaque extends StatelessWidget {
         gradient: SC.plaqueGradient,
         borderRadius: BorderRadius.circular(4),
         boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 4, offset: Offset(0, 2))],
-        border: const Border(top: BorderSide(color: Color(0xB3FFFFFF), width: .6), bottom: BorderSide(color: Color(0x40000000), width: .6)),
+        // Niente bordo con colori diversi: con gli angoli arrotondati Flutter
+        // non riesce a disegnarlo e saltava anche il testo della targhetta.
       ),
       child: Stack(
         alignment: Alignment.center,

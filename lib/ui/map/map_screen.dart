@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -31,10 +33,18 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
 
   final _tc = TransformationController();
   late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
-  Animation<Matrix4>? _tween;
+  // Animazione dei pulsanti: zoom e spostamento interpolati a mano
+  // (scala + traslazione), senza scomporre matrici.
+  double _fromS = 1, _fromX = 0, _fromY = 0, _toS = 1, _toX = 0, _toY = 0;
   final _search = TextEditingController();
 
-  double _fitScale = 0.5;
+  /// Area navigabile: la mappa al centro con un bordo di mare attorno,
+  /// con le stesse proporzioni dello schermo. Così allo zoom minimo si vede
+  /// TUTTA la mappa e l'area copre comunque lo schermo (necessario perché
+  /// lo spostamento con le dita funzioni sempre).
+  Size _canvas = _mapSize;
+  Offset _offset = Offset.zero;
+  double _minScale = 0.5;
   bool _initialised = false;
   String? _selected;
   MapFilter _filter = MapFilter.everything;
@@ -44,7 +54,12 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
   void initState() {
     super.initState();
     _anim.addListener(() {
-      if (_tween != null) _tc.value = _tween!.value;
+      final t = Curves.easeOutCubic.transform(_anim.value);
+      _tc.value = _matrix(
+        _fromS + (_toS - _fromS) * t,
+        _fromX + (_toX - _fromX) * t,
+        _fromY + (_toY - _fromY) * t,
+      );
     });
   }
 
@@ -56,42 +71,63 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     super.dispose();
   }
 
+  double get _maxScale => _minScale * 12;
+
+  /// Matrice di sola scala + traslazione (colonne: scala x, scala y, z, traslazione).
+  static Matrix4 _matrix(double s, double x, double y) =>
+      Matrix4(s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1, 0, x, y, 0, 1);
+
+  double get _s => _tc.value.storage[0];
+  double get _x => _tc.value.storage[12];
+  double get _y => _tc.value.storage[13];
+
   void _fit(Size viewport) {
-    _fitScale = viewport.width / _mapSize.width;
+    final a = viewport.width / viewport.height;
+    final baseW = _mapSize.width * 1.06, baseH = _mapSize.height * 1.06;
+    final w = math.max(baseW, baseH * a);
+    _canvas = Size(w, w / a);
+    _offset = Offset((_canvas.width - _mapSize.width) / 2, (_canvas.height - _mapSize.height) / 2);
+    _minScale = viewport.width / _canvas.width;
     if (!_initialised) {
       _initialised = true;
-      _tc.value = Matrix4.identity()..scaleByDouble(_fitScale, _fitScale, 1, 1);
+      // All'apertura: zoom su Vice City.
+      final s = _minScale * 3;
+      final p = _offset + StateMapPainter.viceCity * _k;
+      final c = _clampXY(s, viewport.width / 2 - p.dx * s, viewport.height / 2 - p.dy * s, viewport);
+      _tc.value = _matrix(s, c.dx, c.dy);
     }
   }
 
-  void _animateTo(Matrix4 target) {
-    _tween = Matrix4Tween(begin: _tc.value, end: target).animate(CurvedAnimation(parent: _anim, curve: Curves.easeOutCubic));
+  /// Tiene l'area navigabile dentro lo schermo.
+  Offset _clampXY(double s, double x, double y, Size viewport) => Offset(
+        x.clamp(viewport.width - _canvas.width * s, 0.0),
+        y.clamp(viewport.height - _canvas.height * s, 0.0),
+      );
+
+  void _animateTo(double s, double x, double y) {
+    _anim.stop();
+    _fromS = _s;
+    _fromX = _x;
+    _fromY = _y;
+    _toS = s;
+    _toX = x;
+    _toY = y;
     _anim.forward(from: 0);
   }
 
-  /// Zoom di un fattore attorno a un punto dello schermo.
+  /// Zoom di un fattore attorno a un punto dello schermo: il punto resta fermo.
   void _zoomAt(double factor, Offset focal, Size viewport) {
-    final current = _tc.value.getMaxScaleOnAxis();
-    final target = (current * factor).clamp(_fitScale, _fitScale * 6);
-    final scene = _tc.toScene(focal);
-    final m = Matrix4.identity()
-      ..translateByDouble(focal.dx, focal.dy, 0, 1)
-      ..scaleByDouble(target, target, 1, 1)
-      ..translateByDouble(-scene.dx, -scene.dy, 0, 1);
-    _animateTo(_clamp(m, viewport));
+    final s0 = _s;
+    final s1 = (s0 * factor).clamp(_minScale, _maxScale);
+    // Punto della mappa sotto il dito/centro prima dello zoom.
+    final sceneX = (focal.dx - _x) / s0;
+    final sceneY = (focal.dy - _y) / s0;
+    final c = _clampXY(s1, focal.dx - sceneX * s1, focal.dy - sceneY * s1, viewport);
+    _animateTo(s1, c.dx, c.dy);
   }
 
-  /// Impedisce di uscire dai bordi della mappa.
-  Matrix4 _clamp(Matrix4 m, Size viewport) {
-    final s = m.getMaxScaleOnAxis();
-    final t = m.getTranslation();
-    final w = _mapSize.width * s, h = _mapSize.height * s;
-    final x = w <= viewport.width ? (viewport.width - w) / 2 : t.x.clamp(viewport.width - w, 0.0);
-    final y = h <= viewport.height ? (viewport.height - h) / 2 : t.y.clamp(viewport.height - h, 0.0);
-    return Matrix4.identity()
-      ..translateByDouble(x, y, 0, 1)
-      ..scaleByDouble(s, s, 1, 1);
-  }
+  /// Vista d'insieme: tutta la mappa, centrata.
+  void _showAll(Size viewport) => _animateTo(_minScale, 0, 0);
 
   List<Spot> _visibleSpots(CardLookup lookup) {
     final store = AppScope.of(context).collection;
@@ -140,29 +176,35 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                     child: InteractiveViewer(
                       transformationController: _tc,
                       constrained: false,
-                      minScale: _fitScale,
-                      maxScale: _fitScale * 6,
+                      minScale: _minScale,
+                      maxScale: _maxScale,
                       boundaryMargin: EdgeInsets.zero,
                       onInteractionStart: (_) => _anim.stop(),
                       child: SizedBox(
-                        width: _mapSize.width,
-                        height: _mapSize.height,
+                        width: _canvas.width,
+                        height: _canvas.height,
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: StateMapPainter()))),
+                            Positioned(
+                              left: _offset.dx,
+                              top: _offset.dy,
+                              width: _mapSize.width,
+                              height: _mapSize.height,
+                              child: const RepaintBoundary(child: CustomPaint(painter: StateMapPainter())),
+                            ),
                             for (final c in SampleSpots.clusters)
                               _PinAnchor(
-                                at: c.pos * _k,
+                                at: _offset + c.pos * _k,
                                 controller: _tc,
                                 child: _ClusterPin(
                                   count: c.count,
-                                  onTap: () => _zoomAt(2, _sceneToScreen(c.pos * _k), viewport),
+                                  onTap: () => _zoomAt(2, _sceneToScreen(_offset + c.pos * _k), viewport),
                                 ),
                               ),
                             for (final sp in spots)
                               _PinAnchor(
-                                at: sp.pos * _k,
+                                at: _offset + sp.pos * _k,
                                 controller: _tc,
                                 child: _SpotPin(
                                   card: lookup.card(sp.cardId),
@@ -257,12 +299,60 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                       _RoundBtn(icon: Icons.remove_rounded, label: m.zoomOut, onTap: () => _zoomAt(1 / 1.6, viewport.center(Offset.zero), viewport)),
                       const SizedBox(height: 8),
                       _RoundBtn(
-                        icon: Icons.center_focus_strong_rounded,
+                        icon: Icons.zoom_out_map_rounded,
                         label: m.recentre,
                         color: SC.gold,
-                        onTap: () => _animateTo(_clamp(Matrix4.identity()..scaleByDouble(_fitScale, _fitScale, 1, 1), viewport)),
+                        // Mostra la mappa intera (zoom minimo, centrata).
+                        onTap: () => _showAll(viewport),
                       ),
                     ],
+                  ),
+                ),
+
+                // Pulsante "Segnala uno spot": visibile quando nessuno spot è aperto.
+                // Per ora mostra solo un avviso; funzionerà con gli account.
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 320),
+                  curve: Curves.easeOutCubic,
+                  left: 0,
+                  right: 0,
+                  bottom: selected == null ? 100 + pad.bottom : -80,
+                  child: Center(
+                    child: Semantics(
+                      button: true,
+                      label: m.shareSpot,
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(SnackBar(
+                              behavior: SnackBarBehavior.floating,
+                              margin: EdgeInsets.fromLTRB(14, 0, 14, 170 + pad.bottom),
+                              backgroundColor: const Color(0xF2140E10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: SC.gold.withValues(alpha: .4))),
+                              content: Text(m.shareSpotSoon, style: T.ui(13, color: Colors.white, height: 1.4)),
+                            ));
+                        },
+                        child: Container(
+                          height: 50,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          decoration: BoxDecoration(
+                            color: SC.white,
+                            borderRadius: BorderRadius.circular(99),
+                            boxShadow: const [BoxShadow(color: Color(0x8C000000), blurRadius: 24, offset: Offset(0, 12))],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.add_location_alt_rounded, color: SC.bordeaux, size: 20),
+                              const SizedBox(width: 8),
+                              Text(m.shareSpot, style: T.ui(14, weight: 700, color: SC.ink)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
 

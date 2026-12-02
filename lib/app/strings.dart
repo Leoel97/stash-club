@@ -176,6 +176,7 @@ class S {
 class M {
   final String searchMap, spotsShared, everything, missingForMe, verifiedFilter, community, verified, needsChecks;
   final String foundHere, found, share, reportWrong, translated, playerPhoto, confirmations, zoomIn, zoomOut, recentre;
+  final String shareSpot, shareSpotSoon;
   final String about, version, disclaimerTitle, disclaimer, privacyTitle, privacy, licenses, madeWith, dataNote;
 
   const M({
@@ -183,6 +184,7 @@ class M {
     required this.verifiedFilter, required this.community, required this.verified, required this.needsChecks,
     required this.foundHere, required this.found, required this.share, required this.reportWrong, required this.translated,
     required this.playerPhoto, required this.confirmations, required this.zoomIn, required this.zoomOut, required this.recentre,
+    required this.shareSpot, required this.shareSpotSoon,
     required this.about, required this.version, required this.disclaimerTitle, required this.disclaimer,
     required this.privacyTitle, required this.privacy, required this.licenses, required this.madeWith, required this.dataNote,
   });
@@ -205,7 +207,9 @@ class M {
     confirmations: 'confirmations',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
-    recentre: 'Recentre',
+    recentre: 'Show full map',
+    shareSpot: 'Share a spot',
+    shareSpotSoon: 'Sharing spots arrives with accounts: you\'ll pick the card, place the pin and add up to 2 screenshots.',
     about: 'About Stash Club',
     version: 'Version',
     disclaimerTitle: 'Unofficial fan app',
@@ -235,7 +239,9 @@ class M {
     confirmations: 'conferme',
     zoomIn: 'Ingrandisci',
     zoomOut: 'Riduci',
-    recentre: 'Ricentra',
+    recentre: 'Mappa intera',
+    shareSpot: 'Segnala uno spot',
+    shareSpotSoon: 'La segnalazione degli spot arriva con gli account: sceglierai la carta, posizionerai il segnaposto e aggiungerai fino a 2 screenshot.',
     about: 'Info su Stash Club',
     version: 'Versione',
     disclaimerTitle: 'App non ufficiale',
