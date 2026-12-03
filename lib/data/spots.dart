@@ -147,6 +147,29 @@ class SpotsController extends ChangeNotifier {
     }
   }
 
+  /// Spot da mostrare sulla mappa perché aperto da un link condiviso.
+  /// La Shell passa alla scheda Mappa, la mappa lo seleziona e lo inquadra.
+  final focusSpot = ValueNotifier<Spot?>(null);
+
+  /// Apre uno spot da un link (`stashclub://spot/<id>`): lo prende dalla lista
+  /// o, se non c'è, dal server. Restituisce false se non esiste più.
+  Future<bool> openFromLink(String id) async {
+    var spot = _spots.where((s) => s.id == id).firstOrNull;
+    if (spot == null) {
+      try {
+        final res = await _session.api.get('/spots/$id');
+        spot = Spot.fromJson(res['spot'] as Map<String, dynamic>);
+        _spots = [..._spots, spot];
+        notifyListeners();
+      } catch (_) {
+        return false;
+      }
+    }
+    focusSpot.value = null; // stesso spot due volte = si riapre comunque
+    focusSpot.value = spot;
+    return true;
+  }
+
   /// Spot di un amico. La lista generale ha un limite di 2000 spot:
   /// qui si aggiungono quelli dell'amico che non c'erano.
   /// Restituisce gli spot dell'amico.

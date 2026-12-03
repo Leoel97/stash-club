@@ -7,7 +7,9 @@ import '../../app/theme.dart';
 /// Piccoli mattoncini dell'interfaccia riusati da Profilo e pannelli:
 /// pulsanti, campo di testo, pannello dal basso, conferme, avvisi.
 
-enum ScButtonKind { primary, secondary, danger }
+/// [overlay]: secondario ma quasi opaco, per i pulsanti sopra la mappa
+/// (il secondario trasparente lì non si legge).
+enum ScButtonKind { primary, secondary, danger, overlay }
 
 class ScButton extends StatelessWidget {
   const ScButton({
@@ -36,6 +38,7 @@ class ScButton extends StatelessWidget {
       ScButtonKind.primary => (SC.bordeauxGradient, null, SC.gold.withValues(alpha: .5), SC.white),
       ScButtonKind.secondary => (null, Colors.white.withValues(alpha: .06), Colors.white.withValues(alpha: .14), SC.white),
       ScButtonKind.danger => (null, const Color(0x26D04257), SC.bordeauxIcon.withValues(alpha: .6), const Color(0xFFFF8A9A)),
+      ScButtonKind.overlay => (null, const Color(0xE0241C1E), Colors.white.withValues(alpha: .22), SC.white),
     };
     return Semantics(
       button: true,

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../app/app_scope.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
+import '../../data/tilt.dart';
 import '../widgets/collectible_card.dart';
 import '../widgets/glass.dart';
 
@@ -43,14 +44,23 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
   Offset _tilt = Offset.zero;
   Offset _settleFrom = Offset.zero;
 
+  /// Dito sulla carta: ha la precedenza sull'inclinazione del telefono.
+  bool _dragging = false;
+
+  /// Inclinazione mostrata: il dito, il ritorno morbido dopo il dito,
+  /// altrimenti il sensore del telefono (come per le medaglie).
+  Offset get _shownTilt => (_dragging || _settle.isAnimating) ? _tilt : Tilt.instance.value;
+
   static const _cardW = 240.0;
 
   @override
   void initState() {
     super.initState();
+    Tilt.instance.acquire();
     _settle.addListener(() {
       final t = Curves.easeOutBack.transform(_settle.value);
-      setState(() => _tilt = Offset.lerp(_settleFrom, Offset.zero, t)!);
+      // Torna verso l'inclinazione del telefono, non al centro.
+      setState(() => _tilt = Offset.lerp(_settleFrom, Tilt.instance.value, t)!);
     });
   }
 
@@ -59,11 +69,13 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
     _enter.dispose();
     _flip.dispose();
     _settle.dispose();
+    Tilt.instance.release();
     super.dispose();
   }
 
   void _onPan(Offset local) {
     _settle.stop();
+    _dragging = true;
     const h = _cardW / kCardRatio;
     setState(() => _tilt = Offset(
           ((local.dx / _cardW) - .5).clamp(-.5, .5) * 2,
@@ -72,6 +84,7 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
   }
 
   void _release() {
+    _dragging = false;
     _settleFrom = _tilt;
     _settle.forward(from: 0);
   }
@@ -113,15 +126,16 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
               Expanded(
                 child: Center(
                   child: AnimatedBuilder(
-                    animation: Listenable.merge([_enter, _flip]),
+                    animation: Listenable.merge([_enter, _flip, Tilt.instance]),
                     builder: (context, _) {
+                      final tilt = _shownTilt;
                       final e = Curves.easeOutBack.transform(_enter.value.clamp(0.0, 1.0));
                       final flipAngle = Curves.easeInOutCubic.transform(_flip.value) * math.pi;
                       final showBack = flipAngle > math.pi / 2;
                       final m = Matrix4.identity()
                         ..setEntry(3, 2, 0.0012)
-                        ..rotateX(-_tilt.dy * 0.28)
-                        ..rotateY(_tilt.dx * 0.35 + flipAngle);
+                        ..rotateX(-tilt.dy * 0.28)
+                        ..rotateY(tilt.dx * 0.35 + flipAngle);
                       return Transform.translate(
                         offset: Offset(0, (1 - e) * 120),
                         child: Transform.rotate(
@@ -144,7 +158,7 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
                                       BoxShadow(
                                         color: const Color(0xA6000000),
                                         blurRadius: 30,
-                                        offset: Offset(-_tilt.dx * 16, 30),
+                                        offset: Offset(-tilt.dx * 16, 30),
                                       ),
                                     ],
                                   ),
@@ -154,7 +168,7 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
                                           transform: Matrix4.rotationY(math.pi),
                                           child: _CardBack(card: card, set: widget.set),
                                         )
-                                      : CollectibleCard(card: card, set: widget.set, width: _cardW, large: true, tilt: _tilt),
+                                      : CollectibleCard(card: card, set: widget.set, width: _cardW, large: true, tilt: tilt, subtitle: '${s.no} ${card.numberLabel} · ${widget.set.name}'),
                                 ),
                               ),
                             ),
@@ -169,9 +183,8 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
                 listenable: store,
                 builder: (context, _) {
                   final spares = store.sparesOf(card.id);
-                  return Glass(
+                  return Glass.nav(
                     radius: 24,
-                    tint: const Color(0xBF181213),
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,32 +198,30 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
                         const SizedBox(height: 4),
                         Text(s.sellSpares, style: T.ui(11, color: SC.mutedDark)),
                         const SizedBox(height: 14),
+                        // Si gira toccando la carta: niente pulsante.
                         Row(
                           children: [
                             Expanded(
                               child: _Btn(
-                                onTap: _toggleFlip,
-                                primary: true,
-                                child: Text(s.flip, style: T.ui(14, weight: 700)),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            _Btn(
                               label: '+',
                               onTap: () {
                                 HapticFeedback.lightImpact();
                                 store.addSpare(card.id);
                               },
                               child: const Icon(Icons.add_rounded, color: SC.goldLight),
+                              ),
                             ),
                             const SizedBox(width: 8),
-                            _Btn(
+                            Expanded(
+                              child: _Btn(
                               label: '−',
                               onTap: spares == 0 ? null : () => store.removeSpare(card.id),
                               child: Icon(Icons.remove_rounded, color: spares == 0 ? SC.mutedDark : SC.white),
+                              ),
                             ),
                             const SizedBox(width: 8),
-                            _Btn(
+                            Expanded(
+                              child: _Btn(
                               label: s.unstash,
                               onTap: () {
                                 HapticFeedback.mediumImpact();
@@ -218,6 +229,7 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
                                 Navigator.pop(context);
                               },
                               child: const Icon(Icons.delete_outline_rounded, color: Color(0xFFF08A97)),
+                              ),
                             ),
                           ],
                         ),
@@ -236,10 +248,9 @@ class _CardDetailPageState extends State<CardDetailPage> with TickerProviderStat
 }
 
 class _Btn extends StatelessWidget {
-  const _Btn({required this.child, this.onTap, this.primary = false, this.label});
+  const _Btn({required this.child, this.onTap, this.label});
   final Widget child;
   final VoidCallback? onTap;
-  final bool primary;
   final String? label;
 
   @override
@@ -251,13 +262,11 @@ class _Btn extends StatelessWidget {
         onTap: onTap,
         child: Container(
           height: 48,
-          width: primary ? null : 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(15),
-            gradient: primary ? SC.bordeauxGradient : null,
-            color: primary ? null : Colors.white.withValues(alpha: .05),
-            border: Border.all(color: primary ? SC.gold.withValues(alpha: .5) : Colors.white.withValues(alpha: .12)),
+            color: Colors.white.withValues(alpha: .05),
+            border: Border.all(color: Colors.white.withValues(alpha: .12)),
           ),
           child: child,
         ),

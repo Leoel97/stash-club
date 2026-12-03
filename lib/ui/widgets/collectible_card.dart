@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -8,10 +8,14 @@ import '../../data/models.dart';
 /// Proporzione delle carte (larghezza / altezza).
 const kCardRatio = 0.71;
 
-/// La figurina disegnata interamente da noi: cornice metallica del colore
-/// della variante, illustrazione retinata con il colore della squadra,
-/// silhouette, targhetta col nome squadra, riflesso lucido ed effetti
-/// (olografico per le Gold, riflesso che passa per le metallizzate).
+/// La figurina: cornice metallica del colore della variante, illustrazione
+/// della collezione (una per serie, in `assets/cards/<id>.webp`), barra in
+/// vetro con il nome della carta, riflesso lucido ed effetti (olografico
+/// per le Gold, riflesso che passa per le metallizzate).
+///
+/// Le carte della stessa serie condividono l'immagine: è la barra col nome
+/// a renderle riconoscibili. Sotto i 60 px di larghezza (miniature) la
+/// barra non si mostra, perché il testo non sarebbe leggibile.
 class CollectibleCard extends StatelessWidget {
   const CollectibleCard({
     super.key,
@@ -20,6 +24,7 @@ class CollectibleCard extends StatelessWidget {
     required this.width,
     this.large = false,
     this.tilt = Offset.zero,
+    this.subtitle,
   });
 
   final CardEntry card;
@@ -30,12 +35,16 @@ class CollectibleCard extends StatelessWidget {
   /// Inclinazione (-1..1) usata nella vista ingrandita per muovere l'olografico.
   final Offset tilt;
 
+  /// Riga sotto il nome nella carta grande (es. "N. 02 · Vice City Flamingos").
+  final String? subtitle;
+
   @override
   Widget build(BuildContext context) {
     final style = FrameStyle.of(card.colour);
     final h = width / kCardRatio;
-    final pad = large ? 6.0 : 3.0;
-    final radius = large ? 14.0 : 8.0;
+    final pad = large ? 6.0 : (width < 60 ? 2.0 : 3.0);
+    final radius = large ? 14.0 : (width < 60 ? 5.0 : 8.0);
+    final inner = radius - pad;
     return SizedBox(
       width: width,
       height: h,
@@ -46,157 +55,119 @@ class CollectibleCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(radius),
           boxShadow: const [BoxShadow(color: Color(0x8C000000), blurRadius: 18, offset: Offset(0, 10))],
         ),
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                Expanded(child: _Artwork(color: set.color, large: large)),
-                SizedBox(height: large ? 4 : 2),
-                _NamePlate(card: card, set: set, ink: style.ink, large: large),
-              ],
-            ),
-            if (style.finish == Finish.holo)
-              Positioned.fill(child: _Holo(radius: radius - pad, tilt: large ? tilt : null)),
-            if (style.finish == Finish.sheen) Positioned.fill(child: _Sheen(radius: radius - pad)),
-            Positioned.fill(
-              child: IgnorePointer(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(inner),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CardArt(set: set, width: width - pad * 2),
+              if (width >= 60)
+                Positioned(
+                  left: large ? 12 : 5,
+                  right: large ? 12 : 5,
+                  bottom: large ? 14 : 6,
+                  child: _NameBar(name: card.name, subtitle: large ? subtitle : null, large: large),
+                ),
+              if (style.finish == Finish.holo) Positioned.fill(child: _Holo(radius: inner, tilt: large ? tilt : null)),
+              if (style.finish == Finish.sheen) Positioned.fill(child: _Sheen(radius: inner)),
+              // Riflesso lucido fisso in alto a sinistra.
+              IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(radius - pad),
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: const Alignment(0.2, -0.2),
-                      colors: [Colors.white.withValues(alpha: .4), Colors.white.withValues(alpha: 0)],
+                      colors: [Colors.white.withValues(alpha: .32), Colors.white.withValues(alpha: 0)],
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Artwork extends StatelessWidget {
-  const _Artwork({required this.color, required this.large});
-  final Color color;
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = large ? 9.0 : 5.0;
-    return ClipRRect(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(r), bottom: const Radius.circular(2)),
-      child: CustomPaint(
-        painter: _ArtworkPainter(color),
-        child: const SizedBox.expand(),
-      ),
-    );
-  }
-}
-
-/// Sfondo retinato + fascia diagonale + silhouette del giocatore.
-class _ArtworkPainter extends CustomPainter {
-  _ArtworkPainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = color);
-
-    // Fascia diagonale chiara.
-    canvas.save();
-    canvas.translate(size.width / 2, size.height * .57);
-    canvas.rotate(-14 * math.pi / 180);
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset.zero, width: size.width * 1.6, height: size.height * .3),
-      Paint()..color = const Color(0x73FFD678),
-    );
-    canvas.restore();
-
-    // Retinatura a puntini, come la stampa delle figurine.
-    final dot = Paint()..color = Colors.white.withValues(alpha: .22);
-    final step = size.width < 120 ? 6.0 : 9.0;
-    for (var y = step / 2; y < size.height; y += step) {
-      for (var x = step / 2; x < size.width; x += step) {
-        canvas.drawCircle(Offset(x, y), step * .17, dot);
-      }
-    }
-
-    // Silhouette (disegno originale, viewBox 60x80, ancorata in basso).
-    final scale = size.height * .9 / 80;
-    final dx = (size.width - 60 * scale) / 2;
-    final dy = size.height - 80 * scale;
-    canvas.save();
-    canvas.translate(dx, dy);
-    canvas.scale(scale);
-    const ink = Color(0xFF2A0A14);
-    canvas.drawLine(const Offset(41, 27), const Offset(56, 3),
-        Paint()..color = ink..strokeWidth = 4..strokeCap = StrokeCap.round);
-    canvas.drawCircle(const Offset(30, 14), 7.5, Paint()..color = ink);
-    final body = Path()
-      ..moveTo(22, 23)
-      ..quadraticBezierTo(30, 18, 39, 23)
-      ..lineTo(42, 46)
-      ..lineTo(36, 47)
-      ..lineTo(38, 80)
-      ..lineTo(31, 80)
-      ..lineTo(30, 55)
-      ..lineTo(28, 80)
-      ..lineTo(21, 80)
-      ..lineTo(23, 47)
-      ..lineTo(17, 46)
-      ..close();
-    canvas.drawPath(body, Paint()..color = ink);
-    canvas.drawLine(const Offset(24, 29), const Offset(41, 26),
-        Paint()..color = ink..strokeWidth = 3..strokeCap = StrokeCap.round);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_ArtworkPainter old) => old.color != color;
-}
-
-class _NamePlate extends StatelessWidget {
-  const _NamePlate({required this.card, required this.set, required this.ink, required this.large});
-  final CardEntry card;
+/// Illustrazione della serie, decodificata alla dimensione a schermo
+/// (le immagini sono 1000×1400: così le miniature non pesano in memoria).
+/// Finché carica, o se manca, si vede il colore della serie.
+class CardArt extends StatelessWidget {
+  const CardArt({super.key, required this.set, required this.width, this.fit = BoxFit.cover});
   final CardSet set;
-  final Color ink;
+  final double width;
+  final BoxFit fit;
+
+  static String path(String setId) => 'assets/cards/$setId.webp';
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return ColoredBox(
+      color: set.color,
+      child: Image.asset(
+        path(set.id),
+        fit: fit,
+        cacheWidth: (width * dpr).clamp(48, 1000).round(),
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => const SizedBox.expand(),
+      ),
+    );
+  }
+}
+
+/// Barra in vetro con il nome della carta, centrata e sempre leggibile
+/// qualunque sia l'immagine sotto. Nella carta grande lo sfondo è sfocato;
+/// nelle piccole (molte a schermo) solo velato, per non pesare sullo scorrimento.
+class _NameBar extends StatelessWidget {
+  const _NameBar({required this.name, required this.subtitle, required this.large});
+  final String name;
+  final String? subtitle;
   final bool large;
 
   @override
   Widget build(BuildContext context) {
-    final r = large ? 9.0 : 5.0;
-    return Container(
-      height: large ? 52 : 15,
-      padding: EdgeInsets.symmetric(horizontal: large ? 12 : 4),
-      decoration: BoxDecoration(
-        color: SC.ink,
-        borderRadius: BorderRadius.vertical(top: const Radius.circular(2), bottom: Radius.circular(r)),
-      ),
-      alignment: Alignment.center,
-      child: large
-          ? Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(card.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.card(20)),
-                      const SizedBox(height: 3),
-                      Text(set.team, maxLines: 1, style: T.ui(9, weight: 600, color: SC.muted, spacing: 1.4)),
-                    ],
-                  ),
-                ),
-              ],
-            )
-          : Text(set.team,
+    final r = BorderRadius.circular(large ? 12 : 5);
+    final text = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            name,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            style: T.card(large ? 22 : 11, color: SC.white).copyWith(
+              shadows: const [Shadow(color: Color(0x99000000), blurRadius: 4, offset: Offset(0, 1))],
+            ),
+          ),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 3),
+          Text(subtitle!.toUpperCase(),
               maxLines: 1,
-              overflow: TextOverflow.clip,
-              style: T.card(9, color: ink, spacing: .8)),
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: T.ui(9, weight: 700, color: SC.goldLight, spacing: 1.3)),
+        ],
+      ],
+    );
+    final box = Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: large ? 12 : 4, vertical: large ? 9 : 3),
+      decoration: BoxDecoration(
+        borderRadius: r,
+        color: Colors.black.withValues(alpha: large ? .38 : .55),
+        border: Border.all(color: Colors.white.withValues(alpha: .22), width: large ? 1 : .6),
+      ),
+      child: text,
+    );
+    if (!large) return box;
+    return ClipRRect(
+      borderRadius: r,
+      child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10), child: box),
     );
   }
 }

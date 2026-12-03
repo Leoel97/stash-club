@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../data/models.dart';
 import '../widgets/glass.dart';
 import 'card_detail_page.dart';
+import 'card_reveal.dart';
 import 'set_picker_sheet.dart';
 import 'shelf_cabinet.dart';
 
@@ -108,15 +109,26 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
     return out;
   }
 
-  void _onTap(ShelfSlot slot) {
-    final store = AppScope.of(context).collection;
+  bool _revealing = false;
+
+  Future<void> _onTap(ShelfSlot slot) async {
+    final store = AppScope.read(context).collection;
     final card = slot.card;
     if (card == null) return;
     if (store.owns(card.id)) {
       openCardDetail(context, card, slot.set);
-    } else {
-      store.stash(card.id);
+      return;
     }
+    if (_revealing) return; // doppio tocco durante l'animazione
+    _revealing = true;
+    // Prima la rivelazione, poi la carta entra nella collezione: così cade
+    // sul ripiano subito dopo, ed eventuali medaglie arrivano per ultime.
+    try {
+      await showCardReveal(context, card, slot.set);
+    } finally {
+      _revealing = false;
+    }
+    store.stash(card.id);
   }
 
   @override

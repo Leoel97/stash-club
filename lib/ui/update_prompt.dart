@@ -10,12 +10,14 @@ import 'widgets/sc_ui.dart';
 ///
 /// [manual] = l'utente ha premuto "Controlla aggiornamenti": in quel caso
 /// diciamo anche "Hai già l'ultima versione" o l'eventuale errore.
-Future<void> checkForUpdates(BuildContext context, {bool manual = false}) async {
+/// [minGap]: per il ritorno in primo piano, salta se l'ultimo controllo è recente.
+Future<void> checkForUpdates(BuildContext context, {bool manual = false, Duration? minGap}) async {
+  if (_sheetOpen) return; // il pannello è già aperto
   final scope = AppScope.read(context);
   final ux = scope.lang.ux;
   UpdateInfo? info;
   try {
-    info = await scope.updates.check(force: manual);
+    info = await scope.updates.check(force: manual, minGap: minGap);
   } catch (_) {
     if (manual && context.mounted) toastSc(context, ux.updateError);
     return;
@@ -25,8 +27,16 @@ Future<void> checkForUpdates(BuildContext context, {bool manual = false}) async 
     if (manual) toastSc(context, ux.updateLatest);
     return;
   }
-  await showUpdateSheet(context, info);
+  if (_sheetOpen) return;
+  _sheetOpen = true;
+  try {
+    await showUpdateSheet(context, info);
+  } finally {
+    _sheetOpen = false;
+  }
 }
+
+bool _sheetOpen = false;
 
 Future<void> showUpdateSheet(BuildContext context, UpdateInfo info) {
   final scope = AppScope.read(context);

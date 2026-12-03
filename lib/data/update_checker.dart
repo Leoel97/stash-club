@@ -15,9 +15,11 @@ class UpdateInfo {
 /// Controlla se esiste una versione più nuova dell'app.
 ///
 /// L'app non arriva dal Play Store, quindi nessuno la aggiorna da solo:
-/// all'avvio (al massimo ogni 12 ore) chiediamo al nostro backend
-/// l'ultima release e, se è più recente, lo diciamo all'utente.
-/// "Più tardi" nasconde l'avviso per quella versione.
+/// a ogni apertura (e quando torna in primo piano, se è passata almeno
+/// un'ora) chiediamo al nostro backend l'ultima release e, se è più
+/// recente, lo diciamo all'utente.
+/// "Più tardi" nasconde l'avviso di quella versione per 24 ore, poi
+/// ricompare: chi non aggiorna viene ricordato, senza insistere troppo.
 class UpdateChecker {
   UpdateChecker(this._api, this._prefs);
 
@@ -26,16 +28,21 @@ class UpdateChecker {
 
   static const _lastKey = 'update_last_check';
   static const _dismissedKey = 'update_dismissed';
-  static const _interval = Duration(hours: 12);
+  static const _dismissedAtKey = 'update_dismissed_at';
+  static const _snooze = Duration(hours: 24);
 
-  /// [force] = controllo manuale (pagina Info): ignora intervallo e "Più tardi".
+  /// Ultimo controllo di questa sessione: all'avvio si controlla sempre,
+  /// al ritorno in primo piano solo se è passato [minGap].
+  DateTime? _lastThisRun;
+
+  /// [force] = controllo manuale (pagina Info): ignora "Più tardi".
+  /// [minGap] = salta il controllo se l'ultimo è più recente di così.
   /// Restituisce l'aggiornamento da proporre, oppure null.
-  Future<UpdateInfo?> check({bool force = false}) async {
+  Future<UpdateInfo?> check({bool force = false, Duration? minGap}) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (!force) {
-      final last = _prefs.getInt(_lastKey) ?? 0;
-      if (now - last < _interval.inMilliseconds) return null;
-    }
+    final last = _lastThisRun;
+    if (!force && minGap != null && last != null && DateTime.now().difference(last) < minGap) return null;
+    _lastThisRun = DateTime.now();
     final res = await _api.get('/app/latest'); // gli errori arrivano al chiamante
     await _prefs.setInt(_lastKey, now);
     final info = UpdateInfo(
@@ -45,11 +52,17 @@ class UpdateChecker {
       notes: (res['notes'] as String?) ?? '',
     );
     if (!isNewer(info.version, appVersion)) return null;
-    if (!force && _prefs.getString(_dismissedKey) == info.version) return null;
+    if (!force && _prefs.getString(_dismissedKey) == info.version) {
+      final at = _prefs.getInt(_dismissedAtKey) ?? 0;
+      if (now - at < _snooze.inMilliseconds) return null;
+    }
     return info;
   }
 
-  Future<void> dismiss(UpdateInfo info) => _prefs.setString(_dismissedKey, info.version);
+  Future<void> dismiss(UpdateInfo info) async {
+    await _prefs.setString(_dismissedKey, info.version);
+    await _prefs.setInt(_dismissedAtKey, DateTime.now().millisecondsSinceEpoch);
+  }
 
   /// Confronto semantico "1.2.10" > "1.2.9" (ignora prefissi e suffissi).
   static bool isNewer(String candidate, String current) {

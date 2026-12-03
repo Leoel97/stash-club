@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_scope.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
+import '../widgets/collectible_card.dart';
 
 /// Pannello dal basso con tutte le serie: colore, avanzamento,
 /// "Complete" quando finita. Restituisce l'id della serie scelta.
@@ -107,16 +108,19 @@ class _SetRow extends StatelessWidget {
           ),
           child: Row(
             children: [
+              // Miniatura dell'illustrazione della serie (bordo oro se completa).
               Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
+                width: 36,
+                height: 36 / kCardRatio,
                 decoration: BoxDecoration(
-                  color: set.color,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: complete ? [const BoxShadow(color: SC.gold, spreadRadius: 1.5)] : null,
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(color: complete ? SC.gold : Colors.white.withValues(alpha: .18), width: complete ? 1.5 : 1),
+                  boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 3))],
                 ),
-                child: Text(set.abbreviation, style: T.card(14, color: SC.ink)),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: CardArt(set: set, width: 36),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

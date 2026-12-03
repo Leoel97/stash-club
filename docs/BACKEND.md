@@ -252,6 +252,8 @@ Legenda: 🔓 senza accesso · 🔐 serve il token di sessione
 | `GET` / `PUT /me/collection` `{owned:[], spares:{}}` | 🔐 | Collezione completa (il PUT sostituisce tutto in un colpo solo) |
 | `GET` / `PUT /me/trophies` `{trophies:[]}` | 🔐 | Trofei spuntati a mano |
 | `GET /me/stats` | 🔐 | Numeri per le medaglie: spot pubblicati, spot verificati (≥3 conferme di altri), conferme date agli altri, amici, `founder` |
+| `GET /spots/:id` | — | Un solo spot (usato quando l'app si apre da un link condiviso) |
+| `GET /s/:id` | — | Pagina pubblica dello spot condiviso: anteprima Open Graph per WhatsApp/Instagram/Telegram, pulsante "Apri in Stash Club" (intent `stashclub://spot/<id>`, se l'app non c'è porta alla release) |
 | `GET /users/search?q=` | 🔐 | Cerca username che iniziano con `q` (min 2 caratteri) |
 | `GET /users/:username` | 🔐 | Profilo pubblico con numero di carte e trofei |
 | `GET /friends` | 🔐 | Amici e richieste (`direction`: `in` ricevute, `out` inviate) |

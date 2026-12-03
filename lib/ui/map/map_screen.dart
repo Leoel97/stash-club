@@ -17,6 +17,7 @@ import '../widgets/glass.dart';
 import '../widgets/sc_ui.dart';
 import '../widgets/top_row.dart';
 import 'new_spot_sheet.dart';
+import 'spot_share.dart';
 import 'state_map_painter.dart';
 
 enum MapFilter { everything, missing, gold, verified, friends }
@@ -76,6 +77,7 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
   }
 
   FriendsController? _friends;
+  SpotsController? _spotsCtl;
 
   @override
   void didChangeDependencies() {
@@ -83,6 +85,8 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     if (_friends == null) {
       _friends = AppScope.read(context).friends;
       _friends!.mapFocus.addListener(_onFocusFriend);
+      _spotsCtl = AppScope.read(context).spots;
+      _spotsCtl!.focusSpot.addListener(_onFocusSpot);
     }
     if (widget.active) _loadSpots();
   }
@@ -159,9 +163,27 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
 
   void _clearFocus() => _friends?.mapFocus.value = null;
 
+  /// Spot aperto da un link condiviso: tutti i filtri via, lo si seleziona
+  /// e lo si inquadra (la Shell ha già portato alla scheda Mappa).
+  void _onFocusSpot() {
+    final spot = _spotsCtl?.focusSpot.value;
+    if (spot == null || !mounted) return;
+    if (_placing) _stopPlacing();
+    _friends?.mapFocus.value = null;
+    setState(() {
+      _filter = MapFilter.everything;
+      _search.clear();
+      _selected = spot.id;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _viewport != Size.zero) _frame([spot.pos], _viewport);
+    });
+  }
+
   @override
   void dispose() {
     _friends?.mapFocus.removeListener(_onFocusFriend);
+    _spotsCtl?.focusSpot.removeListener(_onFocusSpot);
     _tc.dispose();
     _anim.dispose();
     _search.dispose();
@@ -662,12 +684,7 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                               if (context.mounted) toastSc(context, errorText(e, scope.lang.p));
                             }
                           },
-                          onShare: () {
-                            final card = lookup.card(selected.cardId);
-                            final where = selected.area == null ? '' : ' — ${selected.area}';
-                            Clipboard.setData(ClipboardData(text: '${card?.name ?? ''}$where: ${selected.text} (Stash Club)'));
-                            toastSc(context, '${m.share} ✓');
-                          },
+                          onShare: () => shareSpot(context, selected, lookup.card(selected.cardId), lookup.setOf(selected.cardId)),
                           onReport: () async {
                             if (!scope.session.signedIn) {
                               toastSc(context, sp.signInToReport);
@@ -747,7 +764,7 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                         Expanded(
                           child: ScButton(
                             label: scope.lang.p.cancel,
-                            kind: ScButtonKind.secondary,
+                            kind: ScButtonKind.overlay,
                             onTap: _stopPlacing,
                           ),
                         ),
@@ -977,10 +994,8 @@ class _SpotSheet extends StatelessWidget {
       card == null ? s.colourUnknown : s.colours[card!.colour]!,
       if (spot.area != null) spot.area!,
     ].join(' · ');
-    return Glass(
+    return Glass.nav(
       radius: 26,
-      blur: 30,
-      tint: const Color(0xF2140E10),
       padding: const EdgeInsets.all(16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1037,7 +1052,7 @@ class _SpotSheet extends StatelessWidget {
                       color: done ? SC.gold.withValues(alpha: .14) : null,
                       border: Border.all(color: SC.gold.withValues(alpha: .5)),
                     ),
-                    child: Text(done ? '${m.found} ✓' : m.foundHere,
+                    child: Text(done ? m.found : m.foundHere,
                         style: T.ui(14, weight: 700, color: done ? SC.goldLight : SC.white)),
                   ),
                 ),

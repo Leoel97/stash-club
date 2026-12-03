@@ -7,7 +7,7 @@
  * chiamate usano "Authorization: Bearer <token di sessione>".
  */
 
-import { homePage, privacyPage } from "./pages";
+import { homePage, privacyPage, spotPage } from "./pages";
 // Il catalogo delle carte è lo stesso file usato dall'app (una sola fonte):
 // per aggiornarlo si modifica assets/data/catalog.json e si fa `wrangler deploy`.
 import catalog from "../../assets/data/catalog.json";
@@ -176,8 +176,8 @@ const routes: [string, RegExp, Handler][] = [];
 const route = (method: string, path: string, h: Handler) =>
   routes.push([method, new RegExp("^" + path.replace(/:[a-z]+/g, "([^/]+)") + "$"), h]);
 
-const html = (s: string) =>
-  new Response(s, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+const html = (s: string, status = 200) =>
+  new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
 route("GET", "/", async (_r, env) => html(homePage(env.REPO_URL)));
 route("GET", "/privacy", async (_r, env) => html(privacyPage(env.CONTACT_EMAIL)));
 
@@ -196,12 +196,14 @@ route("GET", "/catalog", async (req) => {
 // e un solo servizio esterno contattato dal telefono).
 route("GET", "/app/latest", async (_req, env) => {
   const repo = new URL(env.REPO_URL).pathname.replace(/^\/|\/$/g, ""); // "Leoel97/stash-club"
-  // In cache solo le risposte buone (30 min); gli errori quasi niente, così
-  // un 404 temporaneo (es. repo appena reso pubblico) non resta "incollato".
-  // `?sc=2` cambia la chiave di cache rispetto alla versione precedente.
-  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest?sc=2`, {
+  // In cache solo le risposte buone, per 5 minuti: una release nuova arriva
+  // alle app quasi subito, e GitHub riceve al massimo ~12 richieste l'ora
+  // (il limite senza token è 60). Gli errori quasi niente, così un 404
+  // temporaneo non resta "incollato".
+  // `?sc=3` cambia la chiave di cache: la vecchia risposta da 30 minuti non vale più.
+  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest?sc=3`, {
     headers: { "user-agent": "stash-club-api", accept: "application/vnd.github+json" },
-    cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 1800, "404": 30, "500-599": 0 } },
+    cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 300, "404": 30, "500-599": 0 } },
   }).catch(() => null);
   // 404 = repository privato (o nessuna release pubblicata): GitHub non mostra le release senza login.
   if (!res?.ok) throw new HttpError(503, "github_unreachable", { githubStatus: res?.status ?? 0 });
@@ -218,7 +220,7 @@ route("GET", "/app/latest", async (_req, env) => {
       notes: (r.body ?? "").slice(0, 1500),
       publishedAt: r.published_at ?? null,
     }),
-    { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=1800" } },
+    { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" } },
   );
 });
 
@@ -437,6 +439,40 @@ route("GET", "/spots", async (req, env) => {
   const stmt = env.DB.prepare(`${SPOT_SELECT} ${where} ORDER BY s.created_at DESC LIMIT 2000`);
   const { results } = await (card ? stmt.bind(uid, card) : stmt.bind(uid)).all();
   return json({ spots: results.map(mapSpot) });
+});
+
+// Un solo spot (pubblico): usato dall'app quando si apre un link condiviso.
+route("GET", "/spots/:id", async (req, env, [sid]) => {
+  const uid = (await userIdFrom(req, env)) ?? "";
+  const r = await env.DB.prepare(`${SPOT_SELECT} WHERE s.hidden = 0 AND s.id = ?2`).bind(uid, sid).first();
+  if (!r) throw new HttpError(404, "spot_not_found");
+  return json({ spot: mapSpot(r) });
+});
+
+// Pagina pubblica di uno spot condiviso (WhatsApp, Instagram, Telegram…):
+// anteprima con titolo, testo e foto (Open Graph), pulsante "Apri in Stash Club"
+// e link per scaricare l'app. Italiano se il browser lo chiede, altrimenti inglese.
+route("GET", "/s/:id", async (req, env, [sid]) => {
+  const r = await env.DB.prepare(`${SPOT_SELECT} WHERE s.hidden = 0 AND s.id = ?2`).bind("", sid).first();
+  const it = (req.headers.get("accept-language") ?? "").toLowerCase().startsWith("it");
+  const origin = new URL(req.url).origin;
+  if (!r) return html(spotPage(null, { it, origin, repo: env.REPO_URL }), 404);
+  const sp = mapSpot(r) as Record<string, unknown> & { photoIds: string[] };
+  const cardId = String(sp.cardId);
+  const set = catalog.sets.find((x: { id: string }) => cardId.startsWith(x.id + "-"));
+  const card = set?.cards.find((c: { id: string }) => c.id === cardId);
+  return html(spotPage({
+    id: String(sp.id),
+    card: card?.name ?? cardId,
+    set: set?.name ?? "",
+    setId: set?.id ?? "",
+    colour: card?.colour ?? "",
+    area: (sp.area as string | null) ?? null,
+    text: String(sp.text),
+    author: (sp.author as string | null) ?? null,
+    found: Number(sp.found) || 0,
+    photo: sp.photoIds[0] ? `${origin}/photos/${sp.photoIds[0]}` : null,
+  }, { it, origin, repo: env.REPO_URL }));
 });
 
 route("POST", "/spots", async (req, env) => {

@@ -15,7 +15,24 @@ class Glass extends StatelessWidget {
     this.padding,
     this.height,
     this.width,
+    this.tintGradient,
   });
+
+  /// Vetro come la barra di navigazione: velo leggero e più trasparente.
+  const Glass.nav({
+    super.key,
+    required this.child,
+    this.radius = 26,
+    this.padding,
+    this.height,
+    this.width,
+  })  : blur = 30,
+        tint = const Color(0x00000000),
+        borderColor = const Color(0x24FFFFFF),
+        tintGradient = navTint;
+
+  /// Velo della barra di navigazione (dall'alto in basso).
+  static const navTint = [Color(0x73403236), Color(0x66161012)];
 
   final Widget child;
   final double radius;
@@ -25,6 +42,9 @@ class Glass extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final double? height;
   final double? width;
+
+  /// Se presente sostituisce [tint] con un velo sfumato dall'alto in basso.
+  final List<Color>? tintGradient;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +56,13 @@ class Glass extends StatelessWidget {
         // Due livelli: tinta del vetro sotto, riflesso chiaro sopra
         // (in un solo BoxDecoration il gradiente coprirebbe la tinta).
         child: DecoratedBox(
-          decoration: BoxDecoration(color: tint, borderRadius: r),
+          decoration: BoxDecoration(
+            color: tintGradient == null ? tint : null,
+            gradient: tintGradient == null
+                ? null
+                : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: tintGradient!),
+            borderRadius: r,
+          ),
           child: Container(
             height: height,
             width: width,

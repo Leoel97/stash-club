@@ -7,10 +7,10 @@
 
 const UPDATED = "2 December 2026";
 
-const page = (title: string, content: string) => `<!DOCTYPE html>
+const page = (title: string, content: string, head = "") => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>
+<title>${title}</title>${head}
 <style>
   :root{--bg:#0B0A0A;--bord:#7A1A2C;--white:#F7F3EE;--gold:#D4AF5A;--muted:#b9ada6}
   *{box-sizing:border-box}
@@ -117,4 +117,67 @@ I dati sono ospitati su Cloudflare; l'accesso è gestito da Google. Restano finc
 cancellandolo dall'app (Profilo → Elimina account) o scrivendo a ${mail}, vengono eliminati subito e per sempre.
 Puoi chiedere accesso, rettifica o esportazione e rivolgerti al Garante Privacy.</p>
 </div>`);
+}
+
+// ───────────────────────────── spot condiviso ─────────────────────────────
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+export type SharedSpot = {
+  id: string; card: string; set: string; setId: string; colour: string;
+  area: string | null; text: string; author: string | null; found: number; photo: string | null;
+};
+
+const COLOURS_IT: Record<string, string> = {
+  STANDARD: "Standard", GOLD: "Oro", SILVER: "Argento", BRONZE: "Bronzo", MAROON: "Bordeaux", GREEN: "Verde",
+  TEAL: "Verde acqua", ORANGE: "Arancione", BRIGHT_ORANGE: "Arancione acceso", WHITE: "Bianco", PINK: "Rosa",
+  PURPLE: "Viola", YELLOW: "Giallo", RED: "Rosso", BLUE: "Blu",
+};
+
+/**
+ * Pagina di uno spot condiviso. Le app di messaggistica leggono i tag Open Graph
+ * per l'anteprima; "Apri in Stash Club" usa un intent Android che apre l'app
+ * sullo spot se è installata, altrimenti porta alla pagina di download.
+ */
+export function spotPage(sp: SharedSpot | null, o: { it: boolean; origin: string; repo: string }): string {
+  const t = o.it
+    ? { open: "Apri in Stash Club", get: "Scarica l'app", gone: "Spot non trovato", goneText: "Questo spot è stato rimosso o il link non è valido.", by: "segnalato da", conf: "conferme", photo: "Screenshot del giocatore" }
+    : { open: "Open in Stash Club", get: "Get the app", gone: "Spot not found", goneText: "This spot was removed or the link is not valid.", by: "shared by", conf: "confirmations", photo: "Player screenshot" };
+  const releases = `${o.repo}/releases/latest`;
+  if (!sp) {
+    return page(`Stash Club — ${t.gone}`, `
+<div class="tag">Stash Club</div>
+<h1>${t.gone}</h1>
+<p>${t.goneText}</p>
+<a class="btn" href="${esc(releases)}">${t.get}</a>`);
+  }
+  const colour = sp.colour === "UNKNOWN" || !sp.colour ? ""
+    : o.it ? (COLOURS_IT[sp.colour] ?? sp.colour)
+    : sp.colour.charAt(0) + sp.colour.slice(1).toLowerCase().replace(/_/g, " ");
+  const meta = [sp.set, colour, sp.area].filter(Boolean).join(" · ");
+  const title = `${sp.card} — Stash Club`;
+  const desc = `${meta}. ${sp.text}`.slice(0, 280);
+  // Senza screenshot: l'illustrazione della serie dal repository pubblico.
+  const image = sp.photo ?? `${o.repo.replace("https://github.com/", "https://raw.githubusercontent.com/")}/HEAD/assets/cards/${sp.setId}.webp`;
+  const intent = `intent://spot/${encodeURIComponent(sp.id)}#Intent;scheme=stashclub;package=com.twofriends.lab.stash_club;S.browser_fallback_url=${encodeURIComponent(releases)};end`;
+  const head = `
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stash Club">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${esc(image)}">
+<meta property="og:url" content="${esc(`${o.origin}/s/${sp.id}`)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="${esc(desc)}">`;
+  return page(esc(title), `
+<div class="tag">Stash Club · ${esc(meta)}</div>
+<h1>${esc(sp.card)}</h1>
+<div class="card">
+  <p style="color:var(--white);font-size:1.1rem">${esc(sp.text)}</p>
+  ${sp.photo ? `<img src="${esc(sp.photo)}" alt="${t.photo}" style="width:100%;border-radius:14px;margin:6px 0 10px">` : ""}
+  <p>${sp.author ? `${t.by} <strong>@${esc(sp.author)}</strong> · ` : ""}${sp.found} ${t.conf}</p>
+</div>
+<a class="btn" href="${esc(intent)}">${t.open}</a>
+<a class="btn ghost" href="${esc(releases)}">${t.get}</a>`, head);
 }

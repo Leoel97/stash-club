@@ -30,6 +30,8 @@ class LangController extends ValueNotifier<AppLang> {
   SO get so => value == AppLang.it ? SO.it : SO.en;
   MD get md => value == AppLang.it ? MD.it : MD.en;
   TR get tr => value == AppLang.it ? TR.it : TR.en;
+  CR get cr => value == AppLang.it ? CR.it : CR.en;
+  SH get sh => value == AppLang.it ? SH.it : SH.en;
 }
 
 /// Tutti i testi dell'interfaccia. I nomi di carte, serie e luoghi
@@ -210,8 +212,8 @@ class M {
     community: 'Community',
     verified: 'Verified',
     needsChecks: 'Needs checks',
-    foundHere: 'I found it here',
-    found: 'Found',
+    foundHere: 'Confirm spot',
+    found: 'Confirmed',
     share: 'Share',
     reportWrong: 'Report wrong spot',
     translated: '',
@@ -242,8 +244,8 @@ class M {
     community: 'Community',
     verified: 'Verificato',
     needsChecks: 'Da verificare',
-    foundHere: 'L\u2019ho trovata qui',
-    found: 'Trovata',
+    foundHere: 'Confermo lo spot',
+    found: 'Confermato',
     share: 'Condividi',
     reportWrong: 'Segnala posto errato',
     translated: 'Tradotto automaticamente dall\u2019inglese',
@@ -498,7 +500,7 @@ class SP {
     addPhoto: 'Add',
     publish: 'Publish spot',
     published: 'Spot published. Thanks for sharing!',
-    duplicate: 'This card is already shared right here: confirm it with "I found it here".',
+    duplicate: 'This card is already shared right here: tap "Confirm spot" instead.',
     signInToShare: 'Sign in from the Profile to share spots.',
     signInToConfirm: 'Sign in from the Profile to confirm spots.',
     signInToReport: 'Sign in from the Profile to report spots.',
@@ -534,7 +536,7 @@ class SP {
     addPhoto: 'Aggiungi',
     publish: 'Pubblica spot',
     published: 'Spot pubblicato. Grazie per averlo condiviso!',
-    duplicate: 'Questa carta è già segnalata proprio qui: confermala con "L’ho trovata qui".',
+    duplicate: 'Questa carta è già segnalata proprio qui: usa "Confermo lo spot".',
     signInToShare: 'Accedi dal Profilo per segnalare gli spot.',
     signInToConfirm: 'Accedi dal Profilo per confermare gli spot.',
     signInToReport: 'Accedi dal Profilo per segnalare gli spot.',
@@ -686,7 +688,7 @@ class MD {
       'rainbow': 'Own at least one card of every frame colour.',
       'city': 'Complete every set of Vice City, Liberty City or Los Santos.',
       'mapper': 'Share spots on the map to help others find the cards.',
-      'hawk': 'A spot is verified when at least 3 other players confirm "I found it here".',
+      'hawk': 'A spot is verified when at least 3 other players tap "Confirm spot".',
       'witness': 'Confirm other players\u2019 spots when you find the card where they say.',
       'crew': 'Add friends from your Profile.',
       'founder': 'You created your account while Stash Club was still in beta. It can\u2019t be earned later.',
@@ -729,7 +731,7 @@ class MD {
       'rainbow': 'Possiedi almeno una carta di ogni colore di cornice.',
       'city': 'Completa tutte le serie di Vice City, Liberty City o Los Santos.',
       'mapper': 'Pubblica spot sulla mappa per aiutare gli altri a trovare le carte.',
-      'hawk': 'Uno spot è verificato quando almeno 3 altri giocatori confermano \u201cL\u2019ho trovata qui\u201d.',
+      'hawk': 'Uno spot è verificato quando almeno 3 altri giocatori premono \u201cConfermo lo spot\u201d.',
       'witness': 'Conferma gli spot degli altri quando trovi la carta nel punto indicato.',
       'crew': 'Aggiungi amici dal Profilo.',
       'founder': 'Hai creato l\u2019account quando Stash Club era ancora in beta. Non si potrà più ottenere.',
@@ -785,5 +787,33 @@ class TR {
     open: 'Apri i trofei',
     localOnly: 'Salvati su questo telefono. Accedi per sincronizzarli.',
     grades: {'plat': 'Platino', 'gold': 'Oro', 'silver': 'Argento', 'bronze': 'Bronzo'},
+  );
+}
+
+/// Testi dell'animazione di aggiunta di una carta (blocco 0.7.0).
+class CR {
+  final String newCard, tapToContinue;
+  const CR({required this.newCard, required this.tapToContinue});
+
+  static const en = CR(newCard: 'New card in your stash!', tapToContinue: 'Tap anywhere to continue');
+  static const it = CR(newCard: 'Nuova carta nella collezione!', tapToContinue: 'Tocca per continuare');
+}
+
+/// Testi della condivisione degli spot e dei link (blocco 0.7.0).
+class SH {
+  final String title, openIn, failed, notFound;
+  const SH({required this.title, required this.openIn, required this.failed, required this.notFound});
+
+  static const en = SH(
+    title: 'Share spot',
+    openIn: 'Open it in Stash Club:',
+    failed: 'Couldn\u2019t open sharing. Try again.',
+    notFound: 'This spot no longer exists.',
+  );
+  static const it = SH(
+    title: 'Condividi lo spot',
+    openIn: 'Aprilo su Stash Club:',
+    failed: 'Non riesco ad aprire la condivisione. Riprova.',
+    notFound: 'Questo spot non esiste più.',
   );
 }
