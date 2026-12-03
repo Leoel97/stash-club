@@ -118,6 +118,9 @@ class S {
       CardColour.green: 'Green',
       CardColour.yellow: 'Yellow',
       CardColour.orange: 'Orange',
+      CardColour.brightOrange: 'Bright orange',
+      CardColour.teal: 'Teal',
+      CardColour.maroon: 'Maroon',
       CardColour.unknown: 'Colour unknown',
     },
   );
@@ -169,6 +172,9 @@ class S {
       CardColour.green: 'Verde',
       CardColour.yellow: 'Giallo',
       CardColour.orange: 'Arancione',
+      CardColour.brightOrange: 'Arancione acceso',
+      CardColour.teal: 'Verde acqua',
+      CardColour.maroon: 'Bordeaux',
       CardColour.unknown: 'Colore ignoto',
     },
   );

@@ -1,6 +1,7 @@
 {
- "version": 1,
- "note": "Card names and colours from community guides (Dec 2026). Card numbers are provisional, not the in-game numbering.",
+ "version": 3,
+ "updated": "2026-12-03",
+ "note": "Catalogo della community. Nomi e colori incrociati da meowdb.com e mobalytics.gg; i conteggi per serie vanno confrontati con GTABase. I numeri sono l'ordine nell'album dell'app (personaggio, poi colore), non ancora quelli ufficiali. STANDARD = personaggio con una sola carta; UNKNOWN = colore non ancora documentato.",
  "sets": [
   {
    "id": "fla",
@@ -12,56 +13,146 @@
     {
      "id": "fla-01",
      "number": 1,
-     "name": "Julian Cruz",
-     "colour": "GOLD"
+     "name": "Sammy Woodsworth",
+     "colour": "STANDARD"
     },
     {
      "id": "fla-02",
      "number": 2,
-     "name": "Mateo Caballero",
-     "colour": "SILVER"
+     "name": "Jude Flores",
+     "colour": "STANDARD"
     },
     {
      "id": "fla-03",
      "number": 3,
-     "name": "Ulysses Whitlock",
-     "colour": "SILVER"
+     "name": "Charlie Spears",
+     "colour": "STANDARD"
     },
     {
      "id": "fla-04",
      "number": 4,
-     "name": "Angel Cienfuegos",
-     "colour": "SILVER"
+     "name": "Bill Norton",
+     "colour": "STANDARD"
     },
     {
      "id": "fla-05",
      "number": 5,
-     "name": "Charlie Spears",
+     "name": "Thunder Lee",
      "colour": "STANDARD"
     },
     {
      "id": "fla-06",
      "number": 6,
-     "name": "Elias Delgado",
-     "colour": "SILVER"
+     "name": "Julian Hall",
+     "colour": "STANDARD"
     },
     {
      "id": "fla-07",
      "number": 7,
-     "name": "Harold Toye",
-     "colour": "PINK"
+     "name": "Angel Cienfuegos",
+     "colour": "SILVER"
     },
     {
      "id": "fla-08",
      "number": 8,
-     "name": "Sammy Wordsworth",
-     "colour": "STANDARD"
+     "name": "Angel Cienfuegos",
+     "colour": "PINK"
     },
     {
      "id": "fla-09",
      "number": 9,
-     "name": "Julian Hall",
-     "colour": "UNKNOWN"
+     "name": "Angel Cienfuegos",
+     "colour": "BLUE"
+    },
+    {
+     "id": "fla-10",
+     "number": 10,
+     "name": "Elias Delgado",
+     "colour": "SILVER"
+    },
+    {
+     "id": "fla-11",
+     "number": 11,
+     "name": "Elias Delgado",
+     "colour": "PINK"
+    },
+    {
+     "id": "fla-12",
+     "number": 12,
+     "name": "Elias Delgado",
+     "colour": "BLUE"
+    },
+    {
+     "id": "fla-13",
+     "number": 13,
+     "name": "Harold Toye",
+     "colour": "SILVER"
+    },
+    {
+     "id": "fla-14",
+     "number": 14,
+     "name": "Harold Toye",
+     "colour": "PINK"
+    },
+    {
+     "id": "fla-15",
+     "number": 15,
+     "name": "Harold Toye",
+     "colour": "BLUE"
+    },
+    {
+     "id": "fla-16",
+     "number": 16,
+     "name": "Julian Cruz",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "fla-17",
+     "number": 17,
+     "name": "Julian Cruz",
+     "colour": "SILVER"
+    },
+    {
+     "id": "fla-18",
+     "number": 18,
+     "name": "Julian Cruz",
+     "colour": "GOLD"
+    },
+    {
+     "id": "fla-19",
+     "number": 19,
+     "name": "Mateo Caballero",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "fla-20",
+     "number": 20,
+     "name": "Mateo Caballero",
+     "colour": "SILVER"
+    },
+    {
+     "id": "fla-21",
+     "number": 21,
+     "name": "Mateo Caballero",
+     "colour": "GOLD"
+    },
+    {
+     "id": "fla-22",
+     "number": 22,
+     "name": "Ulysses Whitlock",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "fla-23",
+     "number": 23,
+     "name": "Ulysses Whitlock",
+     "colour": "SILVER"
+    },
+    {
+     "id": "fla-24",
+     "number": 24,
+     "name": "Ulysses Whitlock",
+     "colour": "GOLD"
     }
    ]
   },
@@ -75,20 +166,146 @@
     {
      "id": "nar-01",
      "number": 1,
-     "name": "Kyle Lewicki",
+     "name": "Andre Stevenson",
      "colour": "STANDARD"
     },
     {
      "id": "nar-02",
      "number": 2,
-     "name": "Leroy Rook",
-     "colour": "GOLD"
+     "name": "Antoine Bello",
+     "colour": "STANDARD"
     },
     {
      "id": "nar-03",
      "number": 3,
-     "name": "Nicky Mcvee",
+     "name": "Beck R. Heffer",
      "colour": "SILVER"
+    },
+    {
+     "id": "nar-04",
+     "number": 4,
+     "name": "Beck R. Heffer",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "nar-05",
+     "number": 5,
+     "name": "Beck R. Heffer",
+     "colour": "TEAL"
+    },
+    {
+     "id": "nar-06",
+     "number": 6,
+     "name": "Branko Roncevic",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "nar-07",
+     "number": 7,
+     "name": "Bryson Powers",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "nar-08",
+     "number": 8,
+     "name": "Carl Kasey",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "nar-09",
+     "number": 9,
+     "name": "Christoph Schulz",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "nar-10",
+     "number": 10,
+     "name": "Dylan Ezequiel Mack Jr.",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "nar-11",
+     "number": 11,
+     "name": "Dylan Ezequiel Mack Jr.",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nar-12",
+     "number": 12,
+     "name": "Dylan Ezequiel Mack Jr.",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nar-13",
+     "number": 13,
+     "name": "Kyle Lewicki",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nar-14",
+     "number": 14,
+     "name": "Kyle Lewicki",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "nar-15",
+     "number": 15,
+     "name": "Kyle Lewicki",
+     "colour": "TEAL"
+    },
+    {
+     "id": "nar-16",
+     "number": 16,
+     "name": "Leroy Rook",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "nar-17",
+     "number": 17,
+     "name": "Leroy Rook",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nar-18",
+     "number": 18,
+     "name": "Leroy Rook",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nar-19",
+     "number": 19,
+     "name": "Nicky McVee",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "nar-20",
+     "number": 20,
+     "name": "Nicky McVee",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nar-21",
+     "number": 21,
+     "name": "Nicky McVee",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nar-22",
+     "number": 22,
+     "name": "Otis Adams",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nar-23",
+     "number": 23,
+     "name": "Otis Adams",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "nar-24",
+     "number": 24,
+     "name": "Otis Adams",
+     "colour": "TEAL"
     }
    ]
   },
@@ -102,50 +319,146 @@
     {
      "id": "man-01",
      "number": 1,
-     "name": "Delord Nathan Alford",
+     "name": "Ali Zeidan",
      "colour": "STANDARD"
     },
     {
      "id": "man-02",
      "number": 2,
-     "name": "Tusi Taufua",
-     "colour": "STANDARD"
+     "name": "Anthony Ross",
+     "colour": "SILVER"
     },
     {
      "id": "man-03",
      "number": 3,
      "name": "Anthony Ross",
-     "colour": "DUSTY_PINK"
+     "colour": "PINK"
     },
     {
      "id": "man-04",
      "number": 4,
-     "name": "Dominic Brizzolato",
-     "colour": "GOLD"
+     "name": "Anthony Ross",
+     "colour": "GREEN"
     },
     {
      "id": "man-05",
      "number": 5,
-     "name": "John Morgan",
-     "colour": "GREEN"
+     "name": "Delord Nathan Alford",
+     "colour": "STANDARD"
     },
     {
      "id": "man-06",
      "number": 6,
-     "name": "Makeek River",
-     "colour": "GOLD"
+     "name": "Dominic Brizzolato",
+     "colour": "BRONZE"
     },
     {
      "id": "man-07",
      "number": 7,
-     "name": "Reggie Pierce",
-     "colour": "STANDARD"
+     "name": "Dominic Brizzolato",
+     "colour": "SILVER"
     },
     {
      "id": "man-08",
      "number": 8,
-     "name": "Tusi Taurua",
+     "name": "Dominic Brizzolato",
+     "colour": "GOLD"
+    },
+    {
+     "id": "man-09",
+     "number": 9,
+     "name": "Georgie Macklerath",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "man-10",
+     "number": 10,
+     "name": "Georgie Macklerath",
      "colour": "SILVER"
+    },
+    {
+     "id": "man-11",
+     "number": 11,
+     "name": "Georgie Macklerath",
+     "colour": "GOLD"
+    },
+    {
+     "id": "man-12",
+     "number": 12,
+     "name": "Jacob Schneeman",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "man-13",
+     "number": 13,
+     "name": "John Morgan",
+     "colour": "SILVER"
+    },
+    {
+     "id": "man-14",
+     "number": 14,
+     "name": "John Morgan",
+     "colour": "PINK"
+    },
+    {
+     "id": "man-15",
+     "number": 15,
+     "name": "John Morgan",
+     "colour": "GREEN"
+    },
+    {
+     "id": "man-16",
+     "number": 16,
+     "name": "Maleek Rivers",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "man-17",
+     "number": 17,
+     "name": "Maleek Rivers",
+     "colour": "SILVER"
+    },
+    {
+     "id": "man-18",
+     "number": 18,
+     "name": "Maleek Rivers",
+     "colour": "GOLD"
+    },
+    {
+     "id": "man-19",
+     "number": 19,
+     "name": "Manniken Stills",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "man-20",
+     "number": 20,
+     "name": "Reggie Pierce",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "man-21",
+     "number": 21,
+     "name": "Tusi Taufua",
+     "colour": "SILVER"
+    },
+    {
+     "id": "man-22",
+     "number": 22,
+     "name": "Tusi Taufua",
+     "colour": "PINK"
+    },
+    {
+     "id": "man-23",
+     "number": 23,
+     "name": "Tusi Taufua",
+     "colour": "GREEN"
+    },
+    {
+     "id": "man-24",
+     "number": 24,
+     "name": "Gouwan Marcus",
+     "colour": "STANDARD"
     }
    ]
   },
@@ -159,44 +472,182 @@
     {
      "id": "cdf-01",
      "number": 1,
-     "name": "Ayokunumi Kasimu",
-     "colour": "STANDARD"
+     "name": "Anne Florence",
+     "colour": "SILVER"
     },
     {
      "id": "cdf-02",
      "number": 2,
-     "name": "Ian Harris",
-     "colour": "SILVER"
+     "name": "Anne Florence",
+     "colour": "PINK"
     },
     {
      "id": "cdf-03",
      "number": 3,
-     "name": "Ian Harris",
-     "colour": "PINK"
+     "name": "Anne Florence",
+     "colour": "TEAL"
     },
     {
      "id": "cdf-04",
      "number": 4,
-     "name": "Badge",
-     "colour": "SILVER"
+     "name": "Ayokunumi Kasimu",
+     "colour": "STANDARD"
     },
     {
      "id": "cdf-05",
      "number": 5,
-     "name": "Ian Harris",
-     "colour": "GOLD"
+     "name": "Badge",
+     "colour": "BRONZE"
     },
     {
      "id": "cdf-06",
      "number": 6,
-     "name": "Leon Correo",
-     "colour": "GOLD"
+     "name": "Badge",
+     "colour": "SILVER"
     },
     {
      "id": "cdf-07",
      "number": 7,
-     "name": "Lupin de Juarez",
-     "colour": "UNKNOWN"
+     "name": "Badge",
+     "colour": "GOLD"
+    },
+    {
+     "id": "cdf-08",
+     "number": 8,
+     "name": "Badge",
+     "colour": "PINK"
+    },
+    {
+     "id": "cdf-09",
+     "number": 9,
+     "name": "Badge",
+     "colour": "TEAL"
+    },
+    {
+     "id": "cdf-10",
+     "number": 10,
+     "name": "Ellie Burke",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cdf-11",
+     "number": 11,
+     "name": "Ellie Burke",
+     "colour": "PINK"
+    },
+    {
+     "id": "cdf-12",
+     "number": 12,
+     "name": "Ellie Burke",
+     "colour": "TEAL"
+    },
+    {
+     "id": "cdf-13",
+     "number": 13,
+     "name": "Emma Croydon",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cdf-14",
+     "number": 14,
+     "name": "Emma Croydon",
+     "colour": "GOLD"
+    },
+    {
+     "id": "cdf-15",
+     "number": 15,
+     "name": "Emma Croydon",
+     "colour": "PINK"
+    },
+    {
+     "id": "cdf-16",
+     "number": 16,
+     "name": "Gerry Northgate",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cdf-17",
+     "number": 17,
+     "name": "Ian Harris",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cdf-18",
+     "number": 18,
+     "name": "Ian Harris",
+     "colour": "GOLD"
+    },
+    {
+     "id": "cdf-19",
+     "number": 19,
+     "name": "Ian Harris",
+     "colour": "PINK"
+    },
+    {
+     "id": "cdf-20",
+     "number": 20,
+     "name": "Leon Correo",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cdf-21",
+     "number": 21,
+     "name": "Leon Correo",
+     "colour": "GOLD"
+    },
+    {
+     "id": "cdf-22",
+     "number": 22,
+     "name": "Leon Correo",
+     "colour": "PINK"
+    },
+    {
+     "id": "cdf-23",
+     "number": 23,
+     "name": "Lupin Juarez",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cdf-24",
+     "number": 24,
+     "name": "Oskar Wolff",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cdf-25",
+     "number": 25,
+     "name": "Oskar Wolff",
+     "colour": "PINK"
+    },
+    {
+     "id": "cdf-26",
+     "number": 26,
+     "name": "Oskar Wolff",
+     "colour": "TEAL"
+    },
+    {
+     "id": "cdf-27",
+     "number": 27,
+     "name": "Renata Vasquez",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cdf-28",
+     "number": 28,
+     "name": "Renata Vasquez",
+     "colour": "PINK"
+    },
+    {
+     "id": "cdf-29",
+     "number": 29,
+     "name": "Renata Vasquez",
+     "colour": "TEAL"
+    },
+    {
+     "id": "cdf-30",
+     "number": 30,
+     "name": "Sue Prettyman",
+     "colour": "STANDARD"
     }
    ]
   },
@@ -210,38 +661,134 @@
     {
      "id": "swi-01",
      "number": 1,
-     "name": "Garth Buxton",
-     "colour": "STANDARD"
+     "name": "Blake Balls",
+     "colour": "BRONZE"
     },
     {
      "id": "swi-02",
      "number": 2,
-     "name": "Seo-Jun Kim",
-     "colour": "STANDARD"
+     "name": "Blake Balls",
+     "colour": "SILVER"
     },
     {
      "id": "swi-03",
      "number": 3,
-     "name": "Lalo Velasco",
+     "name": "Blake Balls",
      "colour": "GOLD"
     },
     {
      "id": "swi-04",
      "number": 4,
-     "name": "Ichiro Yamada",
-     "colour": "SILVER"
+     "name": "Christian Delgado",
+     "colour": "STANDARD"
     },
     {
      "id": "swi-05",
      "number": 5,
-     "name": "Ichiro Yamada",
-     "colour": "BRONZE"
+     "name": "Christian Freeman",
+     "colour": "SILVER"
     },
     {
      "id": "swi-06",
      "number": 6,
+     "name": "Christian Freeman",
+     "colour": "RED"
+    },
+    {
+     "id": "swi-07",
+     "number": 7,
+     "name": "Christian Freeman",
+     "colour": "BLUE"
+    },
+    {
+     "id": "swi-08",
+     "number": 8,
+     "name": "Duke King",
+     "colour": "SILVER"
+    },
+    {
+     "id": "swi-09",
+     "number": 9,
+     "name": "Duke King",
+     "colour": "RED"
+    },
+    {
+     "id": "swi-10",
+     "number": 10,
+     "name": "Duke King",
+     "colour": "BLUE"
+    },
+    {
+     "id": "swi-11",
+     "number": 11,
+     "name": "Garth Buxton",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "swi-12",
+     "number": 12,
+     "name": "Ichiro Yamada",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "swi-13",
+     "number": 13,
      "name": "Juan Carlos Garcia",
-     "colour": "UNKNOWN"
+     "colour": "STANDARD"
+    },
+    {
+     "id": "swi-14",
+     "number": 14,
+     "name": "Lalo Velasco",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "swi-15",
+     "number": 15,
+     "name": "Lalo Velasco",
+     "colour": "SILVER"
+    },
+    {
+     "id": "swi-16",
+     "number": 16,
+     "name": "Lalo Velasco",
+     "colour": "GOLD"
+    },
+    {
+     "id": "swi-17",
+     "number": 17,
+     "name": "Mario Rugama",
+     "colour": "SILVER"
+    },
+    {
+     "id": "swi-18",
+     "number": 18,
+     "name": "Mario Rugama",
+     "colour": "RED"
+    },
+    {
+     "id": "swi-19",
+     "number": 19,
+     "name": "Mario Rugama",
+     "colour": "BLUE"
+    },
+    {
+     "id": "swi-20",
+     "number": 20,
+     "name": "Ricardo Zamudio",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "swi-21",
+     "number": 21,
+     "name": "Seo-Jun Kim",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "swi-22",
+     "number": 22,
+     "name": "Steven Kendricks",
+     "colour": "STANDARD"
     }
    ]
   },
@@ -267,44 +814,134 @@
     {
      "id": "pen-03",
      "number": 3,
-     "name": "Remy Herbert",
-     "colour": "SILVER"
+     "name": "Alexander Avain",
+     "colour": "ORANGE"
     },
     {
      "id": "pen-04",
      "number": 4,
-     "name": "Remy Herbert",
-     "colour": "NAVY_BLUE"
+     "name": "Asher Rodriguez",
+     "colour": "STANDARD"
     },
     {
      "id": "pen-05",
      "number": 5,
-     "name": "Rion Yapa",
-     "colour": "SILVER"
+     "name": "D'Angelou Miles",
+     "colour": "STANDARD"
     },
     {
      "id": "pen-06",
      "number": 6,
      "name": "Demario Richardson",
-     "colour": "GOLD"
+     "colour": "BRONZE"
     },
     {
      "id": "pen-07",
      "number": 7,
-     "name": "D'Angelou Miles",
-     "colour": "STANDARD"
+     "name": "Demario Richardson",
+     "colour": "SILVER"
     },
     {
      "id": "pen-08",
      "number": 8,
-     "name": "Noah Marcus",
+     "name": "Demario Richardson",
      "colour": "GOLD"
     },
     {
      "id": "pen-09",
      "number": 9,
+     "name": "Dimitri Petrov",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pen-10",
+     "number": 10,
+     "name": "Lamont Berry",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pen-11",
+     "number": 11,
+     "name": "Lev Volkov",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "pen-12",
+     "number": 12,
+     "name": "Lev Volkov",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pen-13",
+     "number": 13,
+     "name": "Lev Volkov",
+     "colour": "UNKNOWN"
+    },
+    {
+     "id": "pen-14",
+     "number": 14,
      "name": "Noah Marcus",
      "colour": "BRONZE"
+    },
+    {
+     "id": "pen-15",
+     "number": 15,
+     "name": "Noah Marcus",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pen-16",
+     "number": 16,
+     "name": "Noah Marcus",
+     "colour": "UNKNOWN"
+    },
+    {
+     "id": "pen-17",
+     "number": 17,
+     "name": "Remy Herbert",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pen-18",
+     "number": 18,
+     "name": "Remy Herbert",
+     "colour": "BLUE"
+    },
+    {
+     "id": "pen-19",
+     "number": 19,
+     "name": "Remy Herbert",
+     "colour": "BRIGHT_ORANGE"
+    },
+    {
+     "id": "pen-20",
+     "number": 20,
+     "name": "Rion Yapa",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pen-21",
+     "number": 21,
+     "name": "Rion Yapa",
+     "colour": "BLUE"
+    },
+    {
+     "id": "pen-22",
+     "number": 22,
+     "name": "Rion Yapa",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "pen-23",
+     "number": 23,
+     "name": "Taylor Blanc",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pen-24",
+     "number": 24,
+     "name": "Wenyen Deng",
+     "colour": "STANDARD"
     }
    ]
   },
@@ -325,25 +962,139 @@
      "id": "wra-02",
      "number": 2,
      "name": "Anthony Poke II",
-     "colour": "RED"
+     "colour": "SILVER"
     },
     {
      "id": "wra-03",
      "number": 3,
-     "name": "Robbie Stine",
-     "colour": "SILVER"
+     "name": "Anthony Poke II",
+     "colour": "RED"
     },
     {
      "id": "wra-04",
      "number": 4,
-     "name": "Robbie Stine",
-     "colour": "BRONZE"
+     "name": "Anthony Poke II",
+     "colour": "BLUE"
     },
     {
      "id": "wra-05",
      "number": 5,
+     "name": "Armando Ibarra Jr.",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "wra-06",
+     "number": 6,
+     "name": "Atonga Alaalatoa",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "wra-07",
+     "number": 7,
+     "name": "B'ryan Barnett",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "wra-08",
+     "number": 8,
+     "name": "B'ryan Barnett",
+     "colour": "SILVER"
+    },
+    {
+     "id": "wra-09",
+     "number": 9,
+     "name": "B'ryan Barnett",
+     "colour": "GOLD"
+    },
+    {
+     "id": "wra-10",
+     "number": 10,
+     "name": "Bruce Goosen",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "wra-11",
+     "number": 11,
+     "name": "Christian Yee",
+     "colour": "SILVER"
+    },
+    {
+     "id": "wra-12",
+     "number": 12,
+     "name": "Christian Yee",
+     "colour": "RED"
+    },
+    {
+     "id": "wra-13",
+     "number": 13,
+     "name": "Christian Yee",
+     "colour": "BLUE"
+    },
+    {
+     "id": "wra-14",
+     "number": 14,
      "name": "Dartanyon Pearson",
-     "colour": "UNKNOWN"
+     "colour": "STANDARD"
+    },
+    {
+     "id": "wra-15",
+     "number": 15,
+     "name": "James Bowery",
+     "colour": "SILVER"
+    },
+    {
+     "id": "wra-16",
+     "number": 16,
+     "name": "James Bowery",
+     "colour": "RED"
+    },
+    {
+     "id": "wra-17",
+     "number": 17,
+     "name": "James Bowery",
+     "colour": "BLUE"
+    },
+    {
+     "id": "wra-18",
+     "number": 18,
+     "name": "Robbie Stine",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "wra-19",
+     "number": 19,
+     "name": "Robbie Stine",
+     "colour": "SILVER"
+    },
+    {
+     "id": "wra-20",
+     "number": 20,
+     "name": "Robbie Stine",
+     "colour": "GOLD"
+    },
+    {
+     "id": "wra-21",
+     "number": 21,
+     "name": "Tayson Briggs",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "wra-22",
+     "number": 22,
+     "name": "Thien Trinh",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "wra-23",
+     "number": 23,
+     "name": "Thien Trinh",
+     "colour": "SILVER"
+    },
+    {
+     "id": "wra-24",
+     "number": 24,
+     "name": "Thien Trinh",
+     "colour": "GOLD"
     }
    ]
   },
@@ -357,26 +1108,26 @@
     {
      "id": "cor-01",
      "number": 1,
-     "name": "Aoi Watanabe",
-     "colour": "STANDARD"
+     "name": "Anthony Herndon",
+     "colour": "BRONZE"
     },
     {
      "id": "cor-02",
      "number": 2,
-     "name": "Victor Maravilla",
-     "colour": "STANDARD"
+     "name": "Anthony Herndon",
+     "colour": "SILVER"
     },
     {
      "id": "cor-03",
      "number": 3,
-     "name": "Franklin Turner",
-     "colour": "BRONZE"
+     "name": "Anthony Herndon",
+     "colour": "GOLD"
     },
     {
      "id": "cor-04",
      "number": 4,
-     "name": "Franklin Turner",
-     "colour": "GOLD"
+     "name": "Aoi Watanabe",
+     "colour": "STANDARD"
     },
     {
      "id": "cor-05",
@@ -387,20 +1138,116 @@
     {
      "id": "cor-06",
      "number": 6,
-     "name": "Jonah Clemmons",
+     "name": "Carlos Larios",
      "colour": "SILVER"
     },
     {
      "id": "cor-07",
      "number": 7,
-     "name": "Xavier Gomez",
-     "colour": "STANDARD"
+     "name": "Carlos Larios",
+     "colour": "GOLD"
     },
     {
      "id": "cor-08",
      "number": 8,
+     "name": "Franklin Turner",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "cor-09",
+     "number": 9,
+     "name": "Franklin Turner",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cor-10",
+     "number": 10,
+     "name": "Franklin Turner",
+     "colour": "GOLD"
+    },
+    {
+     "id": "cor-11",
+     "number": 11,
+     "name": "Jesus De Fuente",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cor-12",
+     "number": 12,
+     "name": "Jonah Clemmons",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cor-13",
+     "number": 13,
+     "name": "Jonah Clemmons",
+     "colour": "RED"
+    },
+    {
+     "id": "cor-14",
+     "number": 14,
+     "name": "Jonah Clemmons",
+     "colour": "BLUE"
+    },
+    {
+     "id": "cor-15",
+     "number": 15,
      "name": "Miguel Ayala",
-     "colour": "UNKNOWN"
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cor-16",
+     "number": 16,
+     "name": "Si-Woo Choo",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cor-17",
+     "number": 17,
+     "name": "Terrence Jackson",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cor-18",
+     "number": 18,
+     "name": "Terrence Jackson",
+     "colour": "RED"
+    },
+    {
+     "id": "cor-19",
+     "number": 19,
+     "name": "Terrence Jackson",
+     "colour": "BLUE"
+    },
+    {
+     "id": "cor-20",
+     "number": 20,
+     "name": "Victor Maravilla",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "cor-21",
+     "number": 21,
+     "name": "Samuel Buono",
+     "colour": "SILVER"
+    },
+    {
+     "id": "cor-22",
+     "number": 22,
+     "name": "Samuel Buono",
+     "colour": "RED"
+    },
+    {
+     "id": "cor-23",
+     "number": 23,
+     "name": "Samuel Buono",
+     "colour": "BLUE"
+    },
+    {
+     "id": "cor-24",
+     "number": 24,
+     "name": "Xavier Gomez",
+     "colour": "STANDARD"
     }
    ]
   },
@@ -414,38 +1261,140 @@
     {
      "id": "pan-01",
      "number": 1,
-     "name": "Marquise Bernard",
+     "name": "Carl Camp",
      "colour": "STANDARD"
     },
     {
      "id": "pan-02",
      "number": 2,
-     "name": "Nikkander Orlov",
-     "colour": "SILVER"
+     "name": "Chibuike Bello",
+     "colour": "BRONZE"
     },
     {
      "id": "pan-03",
      "number": 3,
-     "name": "Terrance Ericks",
-     "colour": "BRONZE"
+     "name": "Chibuike Bello",
+     "colour": "SILVER"
     },
     {
      "id": "pan-04",
      "number": 4,
-     "name": "Terrance Ericks",
-     "colour": "SILVER"
-    },
-    {
-     "id": "pan-05",
-     "number": 5,
      "name": "Chibuike Bello",
      "colour": "GOLD"
     },
     {
+     "id": "pan-05",
+     "number": 5,
+     "name": "Damarion Carter",
+     "colour": "SILVER"
+    },
+    {
      "id": "pan-06",
      "number": 6,
+     "name": "Damarion Carter",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "pan-07",
+     "number": 7,
+     "name": "Damarion Carter",
+     "colour": "YELLOW"
+    },
+    {
+     "id": "pan-08",
+     "number": 8,
+     "name": "Jakob Markic",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pan-09",
+     "number": 9,
+     "name": "Jakob Markic",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "pan-10",
+     "number": 10,
+     "name": "Jakob Markic",
+     "colour": "YELLOW"
+    },
+    {
+     "id": "pan-11",
+     "number": 11,
+     "name": "Lloyd Robinson",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pan-12",
+     "number": 12,
+     "name": "Marquise Bernard",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pan-13",
+     "number": 13,
+     "name": "Nikkander Orlov",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pan-14",
+     "number": 14,
+     "name": "Nikkander Orlov",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "pan-15",
+     "number": 15,
+     "name": "Nikkander Orlov",
+     "colour": "YELLOW"
+    },
+    {
+     "id": "pan-16",
+     "number": 16,
+     "name": "Oluwa Mohammed",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pan-17",
+     "number": 17,
+     "name": "Quinton Allen",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "pan-18",
+     "number": 18,
+     "name": "Quinton Allen",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pan-19",
+     "number": 19,
+     "name": "Quinton Allen",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pan-20",
+     "number": 20,
      "name": "Santiago Lopez",
      "colour": "STANDARD"
+    },
+    {
+     "id": "pan-21",
+     "number": 21,
+     "name": "Terrance Ericks",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "pan-22",
+     "number": 22,
+     "name": "Terrance Ericks",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pan-23",
+     "number": 23,
+     "name": "Terrance Ericks",
+     "colour": "GOLD"
     }
    ]
   },
@@ -459,32 +1408,32 @@
     {
      "id": "pou-01",
      "number": 1,
-     "name": "Sione Apa",
-     "colour": "RED"
+     "name": "Benjamin Quintana",
+     "colour": "STANDARD"
     },
     {
      "id": "pou-02",
      "number": 2,
-     "name": "Maximus Goldbart",
-     "colour": "YELLOW"
+     "name": "Bingo Johnson",
+     "colour": "STANDARD"
     },
     {
      "id": "pou-03",
      "number": 3,
-     "name": "Laki Maivia",
-     "colour": "BRONZE"
+     "name": "Dravy Mease",
+     "colour": "SILVER"
     },
     {
      "id": "pou-04",
      "number": 4,
-     "name": "Laki Maiva",
-     "colour": "GOLD"
+     "name": "Dravy Mease",
+     "colour": "RED"
     },
     {
      "id": "pou-05",
      "number": 5,
-     "name": "Bingo Johnson",
-     "colour": "STANDARD"
+     "name": "Dravy Mease",
+     "colour": "YELLOW"
     },
     {
      "id": "pou-06",
@@ -495,8 +1444,110 @@
     {
      "id": "pou-07",
      "number": 7,
+     "name": "Laki Maivia",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "pou-08",
+     "number": 8,
+     "name": "Laki Maivia",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pou-09",
+     "number": 9,
+     "name": "Laki Maivia",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pou-10",
+     "number": 10,
      "name": "Lionel Taber",
-     "colour": "UNKNOWN"
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pou-11",
+     "number": 11,
+     "name": "Maximus Goldbart",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pou-12",
+     "number": 12,
+     "name": "Maximus Goldbart",
+     "colour": "RED"
+    },
+    {
+     "id": "pou-13",
+     "number": 13,
+     "name": "Maximus Goldbart",
+     "colour": "YELLOW"
+    },
+    {
+     "id": "pou-14",
+     "number": 14,
+     "name": "Randolph Topolski",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "pou-15",
+     "number": 15,
+     "name": "Randolph Topolski",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pou-16",
+     "number": 16,
+     "name": "Randolph Topolski",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pou-17",
+     "number": 17,
+     "name": "Rider Butler",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "pou-18",
+     "number": 18,
+     "name": "Rider Butler",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pou-19",
+     "number": 19,
+     "name": "Rider Butler",
+     "colour": "GOLD"
+    },
+    {
+     "id": "pou-20",
+     "number": 20,
+     "name": "Sione Apa",
+     "colour": "SILVER"
+    },
+    {
+     "id": "pou-21",
+     "number": 21,
+     "name": "Sione Apa",
+     "colour": "RED"
+    },
+    {
+     "id": "pou-22",
+     "number": 22,
+     "name": "Sione Apa",
+     "colour": "YELLOW"
+    },
+    {
+     "id": "pou-23",
+     "number": 23,
+     "name": "Tyson Brooks",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "pou-24",
+     "number": 24,
+     "name": "Zander Paton",
+     "colour": "STANDARD"
     }
    ]
   },
@@ -510,7 +1561,7 @@
     {
      "id": "byw-01",
      "number": 1,
-     "name": "J.D. Wild",
+     "name": "Axel Hughes",
      "colour": "STANDARD"
     },
     {
@@ -522,20 +1573,62 @@
     {
      "id": "byw-03",
      "number": 3,
-     "name": "Chico Bonez",
+     "name": "Cherry O' Glade",
      "colour": "STANDARD"
     },
     {
      "id": "byw-04",
      "number": 4,
-     "name": "Judas Sterling",
+     "name": "Chico Bonez",
      "colour": "STANDARD"
     },
     {
      "id": "byw-05",
      "number": 5,
+     "name": "Chrissy DeAngelo",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-06",
+     "number": 6,
+     "name": "Danny McLean",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-07",
+     "number": 7,
+     "name": "J.D. Wild",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-08",
+     "number": 8,
+     "name": "Judas Sterling",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-09",
+     "number": 9,
+     "name": "Katie K",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-10",
+     "number": 10,
+     "name": "L.Heavy",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-11",
+     "number": 11,
+     "name": "Luke X",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "byw-12",
+     "number": 12,
      "name": "Shovel",
-     "colour": "UNKNOWN"
+     "colour": "STANDARD"
     }
    ]
   },
@@ -549,62 +1642,146 @@
     {
      "id": "ant-01",
      "number": 1,
-     "name": "Kalvyn",
-     "colour": "STANDARD"
+     "name": "Angel",
+     "colour": "BRONZE"
     },
     {
      "id": "ant-02",
      "number": 2,
-     "name": "Chastity",
-     "colour": "STANDARD"
+     "name": "Angel",
+     "colour": "SILVER"
     },
     {
      "id": "ant-03",
      "number": 3,
-     "name": "Kalisha",
-     "colour": "SILVER"
+     "name": "Angel",
+     "colour": "GOLD"
     },
     {
      "id": "ant-04",
      "number": 4,
-     "name": "Angel",
-     "colour": "BRONZE"
+     "name": "Bambi",
+     "colour": "STANDARD"
     },
     {
      "id": "ant-05",
      "number": 5,
      "name": "Beverly",
-     "colour": "SILVER"
+     "colour": "BRONZE"
     },
     {
      "id": "ant-06",
      "number": 6,
-     "name": "Crystal",
-     "colour": "STANDARD"
+     "name": "Beverly",
+     "colour": "SILVER"
     },
     {
      "id": "ant-07",
      "number": 7,
-     "name": "Dominant",
-     "colour": "UNKNOWN"
+     "name": "Beverly",
+     "colour": "GOLD"
     },
     {
      "id": "ant-08",
      "number": 8,
-     "name": "Drake",
-     "colour": "SILVER"
+     "name": "Boris",
+     "colour": "BRONZE"
     },
     {
      "id": "ant-09",
      "number": 9,
-     "name": "Drake",
-     "colour": "GOLD"
+     "name": "Boris",
+     "colour": "SILVER"
     },
     {
      "id": "ant-10",
      "number": 10,
+     "name": "Boris",
+     "colour": "GOLD"
+    },
+    {
+     "id": "ant-11",
+     "number": 11,
+     "name": "Chastity",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "ant-12",
+     "number": 12,
+     "name": "Crystal",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "ant-13",
+     "number": 13,
+     "name": "Diego",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "ant-14",
+     "number": 14,
      "name": "Drake",
      "colour": "BRONZE"
+    },
+    {
+     "id": "ant-15",
+     "number": 15,
+     "name": "Drake",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ant-16",
+     "number": 16,
+     "name": "Drake",
+     "colour": "GOLD"
+    },
+    {
+     "id": "ant-17",
+     "number": 17,
+     "name": "Kalisha",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "ant-18",
+     "number": 18,
+     "name": "Kalisha",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ant-19",
+     "number": 19,
+     "name": "Kalisha",
+     "colour": "GOLD"
+    },
+    {
+     "id": "ant-20",
+     "number": 20,
+     "name": "Kalvyn",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "ant-21",
+     "number": 21,
+     "name": "Sapphire",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "ant-22",
+     "number": 22,
+     "name": "Sapphire",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ant-23",
+     "number": 23,
+     "name": "Sapphire",
+     "colour": "GOLD"
+    },
+    {
+     "id": "ant-24",
+     "number": 24,
+     "name": "Skyla",
+     "colour": "STANDARD"
     }
    ]
   },
@@ -618,49 +1795,109 @@
     {
      "id": "del-01",
      "number": 1,
-     "name": "Vicki",
+     "name": "Amber",
      "colour": "STANDARD"
     },
     {
      "id": "del-02",
      "number": 2,
-     "name": "Harley",
+     "name": "Chip",
      "colour": "STANDARD"
     },
     {
      "id": "del-03",
      "number": 3,
-     "name": "Amber",
+     "name": "Cleo",
      "colour": "STANDARD"
     },
     {
      "id": "del-04",
      "number": 4,
-     "name": "Tracy",
+     "name": "Crystal",
      "colour": "STANDARD"
     },
     {
      "id": "del-05",
      "number": 5,
-     "name": "Nevaeh",
+     "name": "Cyrus",
      "colour": "STANDARD"
     },
     {
      "id": "del-06",
      "number": 6,
-     "name": "Chip",
+     "name": "Daisy",
      "colour": "STANDARD"
     },
     {
      "id": "del-07",
      "number": 7,
-     "name": "Cleo",
+     "name": "Harley",
      "colour": "STANDARD"
     },
     {
      "id": "del-08",
      "number": 8,
+     "name": "Kandi",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-09",
+     "number": 9,
+     "name": "Lance",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-10",
+     "number": 10,
+     "name": "Lucky",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-11",
+     "number": 11,
+     "name": "Mario",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-12",
+     "number": 12,
+     "name": "Nevaeh",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-13",
+     "number": 13,
      "name": "Nicole",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-14",
+     "number": 14,
+     "name": "Officer XXX",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-15",
+     "number": 15,
+     "name": "Perla",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-16",
+     "number": 16,
+     "name": "Thelma",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-17",
+     "number": 17,
+     "name": "Tracy",
+     "colour": "STANDARD"
+    },
+    {
+     "id": "del-18",
+     "number": 18,
+     "name": "Vicki",
      "colour": "STANDARD"
     }
    ]
@@ -681,67 +1918,211 @@
     {
      "id": "joh-02",
      "number": 2,
-     "name": "Kelly",
+     "name": "Kadisha",
      "colour": "PURPLE"
     },
     {
      "id": "joh-03",
      "number": 3,
-     "name": "Kelly",
-     "colour": "DEEP_RED"
+     "name": "Kadisha",
+     "colour": "RED"
     },
     {
      "id": "joh-04",
      "number": 4,
-     "name": "Christel",
-     "colour": "RED"
+     "name": "Kelly",
+     "colour": "PINK"
     },
     {
      "id": "joh-05",
      "number": 5,
-     "name": "Brianna Blue",
-     "colour": "RED"
+     "name": "Kelly",
+     "colour": "PURPLE"
     },
     {
      "id": "joh-06",
      "number": 6,
-     "name": "Brianna Blue",
-     "colour": "PURPLE"
+     "name": "Kelly",
+     "colour": "RED"
     },
     {
      "id": "joh-07",
      "number": 7,
-     "name": "Malena",
-     "colour": "RED"
+     "name": "Christel",
+     "colour": "PINK"
     },
     {
      "id": "joh-08",
      "number": 8,
-     "name": "Malena",
-     "colour": "DEEP_RED"
+     "name": "Christel",
+     "colour": "PURPLE"
     },
     {
      "id": "joh-09",
      "number": 9,
-     "name": "Lexi Campbell",
-     "colour": "GOLD"
+     "name": "Christel",
+     "colour": "RED"
     },
     {
      "id": "joh-10",
      "number": 10,
-     "name": "Monali$a",
-     "colour": "GOLD"
+     "name": "Brianna Blue",
+     "colour": "PINK"
     },
     {
      "id": "joh-11",
      "number": 11,
-     "name": "Pricilla Pace",
-     "colour": "SILVER"
+     "name": "Brianna Blue",
+     "colour": "PURPLE"
     },
     {
      "id": "joh-12",
      "number": 12,
+     "name": "Brianna Blue",
+     "colour": "RED"
+    },
+    {
+     "id": "joh-13",
+     "number": 13,
+     "name": "Malena",
+     "colour": "PINK"
+    },
+    {
+     "id": "joh-14",
+     "number": 14,
+     "name": "Malena",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "joh-15",
+     "number": 15,
+     "name": "Malena",
+     "colour": "RED"
+    },
+    {
+     "id": "joh-16",
+     "number": 16,
+     "name": "Jemila",
+     "colour": "PINK"
+    },
+    {
+     "id": "joh-17",
+     "number": 17,
+     "name": "Jemila",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "joh-18",
+     "number": 18,
+     "name": "Jemila",
+     "colour": "RED"
+    },
+    {
+     "id": "joh-19",
+     "number": 19,
      "name": "Zaria \"Ri Ri\" Luckett",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "joh-20",
+     "number": 20,
+     "name": "Zaria \"Ri Ri\" Luckett",
+     "colour": "SILVER"
+    },
+    {
+     "id": "joh-21",
+     "number": 21,
+     "name": "Zaria \"Ri Ri\" Luckett",
+     "colour": "GOLD"
+    },
+    {
+     "id": "joh-22",
+     "number": 22,
+     "name": "MonaLi$a",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "joh-23",
+     "number": 23,
+     "name": "MonaLi$a",
+     "colour": "SILVER"
+    },
+    {
+     "id": "joh-24",
+     "number": 24,
+     "name": "MonaLi$a",
+     "colour": "GOLD"
+    },
+    {
+     "id": "joh-25",
+     "number": 25,
+     "name": "Lexi Campbell",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "joh-26",
+     "number": 26,
+     "name": "Lexi Campbell",
+     "colour": "SILVER"
+    },
+    {
+     "id": "joh-27",
+     "number": 27,
+     "name": "Lexi Campbell",
+     "colour": "GOLD"
+    },
+    {
+     "id": "joh-28",
+     "number": 28,
+     "name": "Vanessa",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "joh-29",
+     "number": 29,
+     "name": "Vanessa",
+     "colour": "SILVER"
+    },
+    {
+     "id": "joh-30",
+     "number": 30,
+     "name": "Vanessa",
+     "colour": "GOLD"
+    },
+    {
+     "id": "joh-31",
+     "number": 31,
+     "name": "Pricilla Pace",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "joh-32",
+     "number": 32,
+     "name": "Pricilla Pace",
+     "colour": "SILVER"
+    },
+    {
+     "id": "joh-33",
+     "number": 33,
+     "name": "Pricilla Pace",
+     "colour": "GOLD"
+    },
+    {
+     "id": "joh-34",
+     "number": 34,
+     "name": "Jada Watts",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "joh-35",
+     "number": 35,
+     "name": "Jada Watts",
+     "colour": "SILVER"
+    },
+    {
+     "id": "joh-36",
+     "number": 36,
+     "name": "Jada Watts",
      "colour": "GOLD"
     }
    ]
@@ -756,38 +2137,218 @@
     {
      "id": "nin-01",
      "number": 1,
-     "name": "Serena",
-     "colour": "GOLD"
+     "name": "Aimie",
+     "colour": "PINK"
     },
     {
      "id": "nin-02",
      "number": 2,
-     "name": "Braelynn",
-     "colour": "DEEP_RED"
+     "name": "Aimie",
+     "colour": "PURPLE"
     },
     {
      "id": "nin-03",
      "number": 3,
-     "name": "Chrissie",
-     "colour": "PINK"
+     "name": "Aimie",
+     "colour": "RED"
     },
     {
      "id": "nin-04",
      "number": 4,
-     "name": "Clarissa",
-     "colour": "SILVER"
+     "name": "Braelynn",
+     "colour": "PINK"
     },
     {
      "id": "nin-05",
      "number": 5,
-     "name": "Jesina",
-     "colour": "GOLD"
+     "name": "Braelynn",
+     "colour": "PURPLE"
     },
     {
      "id": "nin-06",
      "number": 6,
+     "name": "Braelynn",
+     "colour": "RED"
+    },
+    {
+     "id": "nin-07",
+     "number": 7,
+     "name": "Chrissie",
+     "colour": "PINK"
+    },
+    {
+     "id": "nin-08",
+     "number": 8,
+     "name": "Chrissie",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "nin-09",
+     "number": 9,
+     "name": "Chrissie",
+     "colour": "RED"
+    },
+    {
+     "id": "nin-10",
+     "number": 10,
      "name": "Lavinia",
-     "colour": "DEEP_RED"
+     "colour": "PINK"
+    },
+    {
+     "id": "nin-11",
+     "number": 11,
+     "name": "Lavinia",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "nin-12",
+     "number": 12,
+     "name": "Lavinia",
+     "colour": "RED"
+    },
+    {
+     "id": "nin-13",
+     "number": 13,
+     "name": "Lenora",
+     "colour": "PINK"
+    },
+    {
+     "id": "nin-14",
+     "number": 14,
+     "name": "Lenora",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "nin-15",
+     "number": 15,
+     "name": "Lenora",
+     "colour": "RED"
+    },
+    {
+     "id": "nin-16",
+     "number": 16,
+     "name": "Georgia",
+     "colour": "PINK"
+    },
+    {
+     "id": "nin-17",
+     "number": 17,
+     "name": "Georgia",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "nin-18",
+     "number": 18,
+     "name": "Georgia",
+     "colour": "RED"
+    },
+    {
+     "id": "nin-19",
+     "number": 19,
+     "name": "Jesenia",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "nin-20",
+     "number": 20,
+     "name": "Jesenia",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nin-21",
+     "number": 21,
+     "name": "Jesenia",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nin-22",
+     "number": 22,
+     "name": "Clarissa",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "nin-23",
+     "number": 23,
+     "name": "Clarissa",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nin-24",
+     "number": 24,
+     "name": "Clarissa",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nin-25",
+     "number": 25,
+     "name": "Meghan",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "nin-26",
+     "number": 26,
+     "name": "Meghan",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nin-27",
+     "number": 27,
+     "name": "Meghan",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nin-28",
+     "number": 28,
+     "name": "Serena",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "nin-29",
+     "number": 29,
+     "name": "Serena",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nin-30",
+     "number": 30,
+     "name": "Serena",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nin-31",
+     "number": 31,
+     "name": "Louise",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "nin-32",
+     "number": 32,
+     "name": "Louise",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nin-33",
+     "number": 33,
+     "name": "Louise",
+     "colour": "GOLD"
+    },
+    {
+     "id": "nin-34",
+     "number": 34,
+     "name": "Julia",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "nin-35",
+     "number": 35,
+     "name": "Julia",
+     "colour": "SILVER"
+    },
+    {
+     "id": "nin-36",
+     "number": 36,
+     "name": "Julia",
+     "colour": "GOLD"
     }
    ]
   },
@@ -801,38 +2362,218 @@
     {
      "id": "rat-01",
      "number": 1,
-     "name": "Illuminaughty",
+     "name": "Captain Kreuks",
      "colour": "PURPLE"
     },
     {
      "id": "rat-02",
      "number": 2,
-     "name": "Illuminaughty",
+     "name": "Captain Kreuks",
      "colour": "BLUE"
     },
     {
      "id": "rat-03",
      "number": 3,
      "name": "Captain Kreuks",
-     "colour": "BLUE"
+     "colour": "MAROON"
     },
     {
      "id": "rat-04",
      "number": 4,
-     "name": "The Ratster",
+     "name": "Death of Swallow",
      "colour": "PURPLE"
     },
     {
      "id": "rat-05",
      "number": 5,
-     "name": "Wokester",
+     "name": "Death of Swallow",
      "colour": "BLUE"
     },
     {
      "id": "rat-06",
      "number": 6,
+     "name": "Death of Swallow",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-07",
+     "number": 7,
+     "name": "Diddler",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-08",
+     "number": 8,
+     "name": "Diddler",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-09",
+     "number": 9,
+     "name": "Diddler",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-10",
+     "number": 10,
+     "name": "Disastrous Duo",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-11",
+     "number": 11,
+     "name": "Disastrous Duo",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-12",
+     "number": 12,
+     "name": "Disastrous Duo",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-13",
+     "number": 13,
+     "name": "iFred",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-14",
+     "number": 14,
+     "name": "iFred",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-15",
+     "number": 15,
+     "name": "iFred",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-16",
+     "number": 16,
+     "name": "Illuminaughty",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-17",
+     "number": 17,
+     "name": "Illuminaughty",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-18",
+     "number": 18,
+     "name": "Illuminaughty",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-19",
+     "number": 19,
+     "name": "Ratface",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-20",
+     "number": 20,
+     "name": "Ratface",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-21",
+     "number": 21,
+     "name": "Ratface",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-22",
+     "number": 22,
      "name": "Silver Age Betrayal",
      "colour": "PURPLE"
+    },
+    {
+     "id": "rat-23",
+     "number": 23,
+     "name": "Silver Age Betrayal",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-24",
+     "number": 24,
+     "name": "Silver Age Betrayal",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-25",
+     "number": 25,
+     "name": "Swallow",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-26",
+     "number": 26,
+     "name": "Swallow",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-27",
+     "number": 27,
+     "name": "Swallow",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-28",
+     "number": 28,
+     "name": "The Ratster",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-29",
+     "number": 29,
+     "name": "The Ratster",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-30",
+     "number": 30,
+     "name": "The Ratster",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-31",
+     "number": 31,
+     "name": "Todd Lang",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-32",
+     "number": 32,
+     "name": "Todd Lang",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-33",
+     "number": 33,
+     "name": "Todd Lang",
+     "colour": "MAROON"
+    },
+    {
+     "id": "rat-34",
+     "number": 34,
+     "name": "Wokester",
+     "colour": "PURPLE"
+    },
+    {
+     "id": "rat-35",
+     "number": 35,
+     "name": "Wokester",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rat-36",
+     "number": 36,
+     "name": "Wokester",
+     "colour": "MAROON"
     }
    ]
   },
@@ -853,25 +2594,211 @@
      "id": "rw-02",
      "number": 2,
      "name": "Flamer",
-     "colour": "WHITE"
+     "colour": "BLUE"
     },
     {
      "id": "rw-03",
      "number": 3,
-     "name": "Right Wing",
-     "colour": "RED"
+     "name": "Flamer",
+     "colour": "WHITE"
     },
     {
      "id": "rw-04",
      "number": 4,
-     "name": "Great Uncle Sam and President Blunt",
-     "colour": "WHITE"
+     "name": "Flamer & Right Wing",
+     "colour": "RED"
     },
     {
      "id": "rw-05",
      "number": 5,
+     "name": "Flamer & Right Wing",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-06",
+     "number": 6,
+     "name": "Flamer & Right Wing",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-07",
+     "number": 7,
+     "name": "Great Uncle Sam",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-08",
+     "number": 8,
+     "name": "Great Uncle Sam",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-09",
+     "number": 9,
+     "name": "Great Uncle Sam",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-10",
+     "number": 10,
+     "name": "Great Uncle Sam & President Blunt",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-11",
+     "number": 11,
+     "name": "Great Uncle Sam & President Blunt",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-12",
+     "number": 12,
+     "name": "Great Uncle Sam & President Blunt",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-13",
+     "number": 13,
+     "name": "Immigrantasma",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-14",
+     "number": 14,
+     "name": "Immigrantasma",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-15",
+     "number": 15,
+     "name": "Immigrantasma",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-16",
+     "number": 16,
+     "name": "President Blunt",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-17",
+     "number": 17,
+     "name": "President Blunt",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-18",
+     "number": 18,
+     "name": "President Blunt",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-19",
+     "number": 19,
+     "name": "President Quinn",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-20",
+     "number": 20,
+     "name": "President Quinn",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-21",
+     "number": 21,
+     "name": "President Quinn",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-22",
+     "number": 22,
      "name": "Right Wing vs Left Wing",
      "colour": "RED"
+    },
+    {
+     "id": "rw-23",
+     "number": 23,
+     "name": "Right Wing vs Left Wing",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-24",
+     "number": 24,
+     "name": "Right Wing vs Left Wing",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-25",
+     "number": 25,
+     "name": "Right Wing's Truck",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-26",
+     "number": 26,
+     "name": "Right Wing's Truck",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-27",
+     "number": 27,
+     "name": "Right Wing's Truck",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-28",
+     "number": 28,
+     "name": "The Educated Woman",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-29",
+     "number": 29,
+     "name": "The Educated Woman",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-30",
+     "number": 30,
+     "name": "The Educated Woman",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-31",
+     "number": 31,
+     "name": "They",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-32",
+     "number": 32,
+     "name": "They",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-33",
+     "number": 33,
+     "name": "They",
+     "colour": "WHITE"
+    },
+    {
+     "id": "rw-34",
+     "number": 34,
+     "name": "Right Wing",
+     "colour": "RED"
+    },
+    {
+     "id": "rw-35",
+     "number": 35,
+     "name": "Right Wing",
+     "colour": "BLUE"
+    },
+    {
+     "id": "rw-36",
+     "number": 36,
+     "name": "Right Wing",
+     "colour": "WHITE"
     }
    ]
   },
@@ -885,44 +2812,218 @@
     {
      "id": "ecu-01",
      "number": 1,
-     "name": "Side Effect",
-     "colour": "BLUE"
+     "name": "Capsule",
+     "colour": "PINK"
     },
     {
      "id": "ecu-02",
      "number": 2,
-     "name": "Dr. Placebo",
+     "name": "Capsule",
      "colour": "BLUE"
     },
     {
      "id": "ecu-03",
      "number": 3,
-     "name": "Femi-Nemesis",
-     "colour": "SILVER"
+     "name": "Capsule",
+     "colour": "ORANGE"
     },
     {
      "id": "ecu-04",
      "number": 4,
-     "name": "Femi-Nemesis",
-     "colour": "UNKNOWN"
+     "name": "Diagnosis",
+     "colour": "PINK"
     },
     {
      "id": "ecu-05",
      "number": 5,
-     "name": "Ratface",
-     "colour": "BRONZE"
+     "name": "Diagnosis",
+     "colour": "BLUE"
     },
     {
      "id": "ecu-06",
      "number": 6,
-     "name": "Funny Bones",
+     "name": "Diagnosis",
      "colour": "ORANGE"
     },
     {
      "id": "ecu-07",
      "number": 7,
+     "name": "Dr. Placebo",
+     "colour": "PINK"
+    },
+    {
+     "id": "ecu-08",
+     "number": 8,
+     "name": "Dr. Placebo",
+     "colour": "BLUE"
+    },
+    {
+     "id": "ecu-09",
+     "number": 9,
+     "name": "Dr. Placebo",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "ecu-10",
+     "number": 10,
+     "name": "Femi-Nemesis",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "ecu-11",
+     "number": 11,
+     "name": "Femi-Nemesis",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ecu-12",
+     "number": 12,
+     "name": "Femi-Nemesis",
+     "colour": "GOLD"
+    },
+    {
+     "id": "ecu-13",
+     "number": 13,
+     "name": "Fornicator",
+     "colour": "PINK"
+    },
+    {
+     "id": "ecu-14",
+     "number": 14,
+     "name": "Fornicator",
+     "colour": "BLUE"
+    },
+    {
+     "id": "ecu-15",
+     "number": 15,
+     "name": "Fornicator",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "ecu-16",
+     "number": 16,
+     "name": "Funny Bones",
+     "colour": "PINK"
+    },
+    {
+     "id": "ecu-17",
+     "number": 17,
+     "name": "Funny Bones",
+     "colour": "BLUE"
+    },
+    {
+     "id": "ecu-18",
+     "number": 18,
+     "name": "Funny Bones",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "ecu-19",
+     "number": 19,
      "name": "General Surgeon",
      "colour": "PINK"
+    },
+    {
+     "id": "ecu-20",
+     "number": 20,
+     "name": "General Surgeon",
+     "colour": "BLUE"
+    },
+    {
+     "id": "ecu-21",
+     "number": 21,
+     "name": "General Surgeon",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "ecu-22",
+     "number": 22,
+     "name": "MR.I",
+     "colour": "PINK"
+    },
+    {
+     "id": "ecu-23",
+     "number": 23,
+     "name": "MR.I",
+     "colour": "BLUE"
+    },
+    {
+     "id": "ecu-24",
+     "number": 24,
+     "name": "MR.I",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "ecu-25",
+     "number": 25,
+     "name": "Ratface",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "ecu-26",
+     "number": 26,
+     "name": "Ratface",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ecu-27",
+     "number": 27,
+     "name": "Ratface",
+     "colour": "GOLD"
+    },
+    {
+     "id": "ecu-28",
+     "number": 28,
+     "name": "Right Wing",
+     "colour": "BRONZE"
+    },
+    {
+     "id": "ecu-29",
+     "number": 29,
+     "name": "Right Wing",
+     "colour": "SILVER"
+    },
+    {
+     "id": "ecu-30",
+     "number": 30,
+     "name": "Right Wing",
+     "colour": "GOLD"
+    },
+    {
+     "id": "ecu-31",
+     "number": 31,
+     "name": "Side Effect",
+     "colour": "PINK"
+    },
+    {
+     "id": "ecu-32",
+     "number": 32,
+     "name": "Side Effect",
+     "colour": "BLUE"
+    },
+    {
+     "id": "ecu-33",
+     "number": 33,
+     "name": "Side Effect",
+     "colour": "ORANGE"
+    },
+    {
+     "id": "ecu-34",
+     "number": 34,
+     "name": "Vaccerine",
+     "colour": "PINK"
+    },
+    {
+     "id": "ecu-35",
+     "number": 35,
+     "name": "Vaccerine",
+     "colour": "BLUE"
+    },
+    {
+     "id": "ecu-36",
+     "number": 36,
+     "name": "Vaccerine",
+     "colour": "ORANGE"
     }
    ]
   }

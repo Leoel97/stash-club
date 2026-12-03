@@ -14,6 +14,7 @@ import 'data/collection_sync.dart';
 import 'data/friends.dart';
 import 'data/session.dart';
 import 'data/spots.dart';
+import 'ui/map/state_map_painter.dart';
 import 'ui/shell.dart';
 
 Future<void> main() async {
@@ -32,10 +33,13 @@ Future<void> main() async {
   });
 
   final prefs = await SharedPreferences.getInstance();
-  final catalog = await Catalog.load();
-  final collection = await CollectionStore.load(prefs);
+  final catalog = await Catalog.load(prefs);
+  await StateMapPainter.load(); // contorni della mappa di Leonida
+  final collection = await CollectionStore.load(prefs)..retainKnown(catalog.allIds);
   final lang = await LangController.load(prefs);
   final session = await Session.load(ApiClient(AppConfig.apiBaseUrl), prefs);
+  // In background: se il server ha un catalogo più nuovo, lo salva per il prossimo avvio.
+  catalog.fetchUpdate(session.api, prefs);
   final sync = CollectionSync(session, collection, prefs);
   final friends = FriendsController(session);
   final spots = SpotsController(session);

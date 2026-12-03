@@ -33,9 +33,8 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMixin {
-  /// La mappa viene disegnata 2 volte più grande delle coordinate base,
-  /// così resta nitida quando si ingrandisce.
-  static const _k = 2.0;
+  /// Fattore tra coordinate della mappa (1060×1403) e area disegnata.
+  static const _k = 1.2;
   static final _mapSize = Size(StateMapPainter.baseSize.width * _k, StateMapPainter.baseSize.height * _k);
 
   final _tc = TransformationController();
@@ -116,7 +115,10 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     final w = math.max(baseW, baseH * a);
     _canvas = Size(w, w / a);
     _offset = Offset((_canvas.width - _mapSize.width) / 2, (_canvas.height - _mapSize.height) / 2);
-    _minScale = viewport.width / _canvas.width;
+    // Un filo più grande del minimo esatto: con la scala precisa, per
+    // arrotondamenti l'area poteva risultare di frazioni di pixel più
+    // piccola dello schermo e InteractiveViewer bloccava il pinch.
+    _minScale = viewport.width / _canvas.width * 1.002;
     if (!_initialised) {
       _initialised = true;
       // All'apertura: zoom su Vice City.
@@ -128,10 +130,24 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
   }
 
   /// Tiene l'area navigabile dentro lo schermo.
-  Offset _clampXY(double s, double x, double y, Size viewport) => Offset(
-        x.clamp(viewport.width - _canvas.width * s, 0.0),
-        y.clamp(viewport.height - _canvas.height * s, 0.0),
-      );
+  /// Durante "Segnala uno spot" si concede mezzo schermo in più per lato:
+  /// così il segnaposto al centro può raggiungere ogni punto della mappa,
+  /// anche dalla vista d'insieme (dove altrimenti la mappa non si muove).
+  Offset _clampXY(double s, double x, double y, Size viewport) {
+    final mx = _placing ? viewport.width / 2 : 0.0;
+    final my = _placing ? viewport.height / 2 : 0.0;
+    return Offset(
+      x.clamp(viewport.width - _canvas.width * s - mx, mx),
+      y.clamp(viewport.height - _canvas.height * s - my, my),
+    );
+  }
+
+  /// Fine di "Segnala uno spot": la mappa torna dentro i bordi normali.
+  void _stopPlacing() {
+    setState(() => _placing = false);
+    final c = _clampXY(_s, _x, _y, _viewport);
+    if (c.dx != _x || c.dy != _y) _animateTo(_s, c.dx, c.dy);
+  }
 
   void _animateTo(double s, double x, double y) {
     _anim.stop();
@@ -155,8 +171,47 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     _animateTo(s1, c.dx, c.dy);
   }
 
+  // ───────────── gesti ─────────────
+
+  double _gStartS = 1;
+  Offset _gSceneFocal = Offset.zero;
+  int _gPointers = 0;
+
+  void _onScaleStart(ScaleStartDetails d) {
+    _anim.stop();
+    _gStartS = _s;
+    _gPointers = d.pointerCount;
+    // Punto della mappa sotto le dita all'inizio del gesto.
+    _gSceneFocal = Offset((d.localFocalPoint.dx - _x) / _s, (d.localFocalPoint.dy - _y) / _s);
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails d, Size viewport) {
+    // Se si aggiunge o si toglie un dito, si riparte dalla posizione
+    // attuale: niente salti della mappa.
+    if (d.pointerCount != _gPointers) {
+      _gPointers = d.pointerCount;
+      _gStartS = _s / d.scale;
+      _gSceneFocal = Offset((d.localFocalPoint.dx - _x) / _s, (d.localFocalPoint.dy - _y) / _s);
+    }
+    final s = (_gStartS * d.scale).clamp(_minScale, _maxScale);
+    // Il punto della mappa resta sotto le dita (zoom) e le segue (spostamento).
+    final c = _clampXY(s, d.localFocalPoint.dx - _gSceneFocal.dx * s, d.localFocalPoint.dy - _gSceneFocal.dy * s, viewport);
+    _tc.value = _matrix(s, c.dx, c.dy);
+  }
+
+  /// Breve scivolata finale nella direzione del trascinamento.
+  void _onScaleEnd(ScaleEndDetails d, Size viewport) {
+    final v = d.velocity.pixelsPerSecond;
+    if (d.pointerCount > 0 || v.distance < 200) return;
+    final c = _clampXY(_s, _x + v.dx * .22, _y + v.dy * .22, viewport);
+    _animateTo(_s, c.dx, c.dy);
+  }
+
   /// Vista d'insieme: tutta la mappa, centrata.
-  void _showAll(Size viewport) => _animateTo(_minScale, 0, 0);
+  void _showAll(Size viewport) {
+    final c = _clampXY(_minScale, (viewport.width - _canvas.width * _minScale) / 2, (viewport.height - _canvas.height * _minScale) / 2, viewport);
+    _animateTo(_minScale, c.dx, c.dy);
+  }
 
   List<Spot> _visibleSpots(CardLookup lookup) {
     final scope = AppScope.of(context);
@@ -200,7 +255,7 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     });
   }
 
-  /// Punto della mappa (coordinate base 640×900) sotto il centro dello schermo.
+  /// Punto della mappa (coordinate base 1060×1403) sotto il centro dello schermo.
   Offset _centerOnMap() {
     final c = _viewport.center(Offset.zero);
     final scene = Offset((c.dx - _x) / _s, (c.dy - _y) / _s);
@@ -219,10 +274,8 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     }
     final result = await showNewSpotSheet(context, pos);
     if (!mounted || result == null) return;
-    setState(() {
-      _placing = false;
-      _selected = result.spot.id;
-    });
+    _stopPlacing();
+    setState(() => _selected = result.spot.id);
     toastSc(context, result.duplicate ? scope.lang.sp.duplicate : scope.lang.sp.published);
   }
 
@@ -252,13 +305,28 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                 Positioned.fill(
                   child: ColoredBox(
                     color: const Color(0xFF3F8DA8),
-                    child: InteractiveViewer(
-                      transformationController: _tc,
-                      constrained: false,
-                      minScale: _minScale,
-                      maxScale: _maxScale,
-                      boundaryMargin: EdgeInsets.zero,
-                      onInteractionStart: (_) => _anim.stop(),
+                    // Gesti gestiti da noi (pinch + trascinamento) con gli stessi
+                    // calcoli dei pulsanti: il pinch di InteractiveViewer si
+                    // bloccava vicino allo zoom massimo. La mappa è spostata e
+                    // ingrandita da un semplice Transform che segue _tc.
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onScaleStart: _onScaleStart,
+                      onScaleUpdate: (d) => _onScaleUpdate(d, viewport),
+                      onScaleEnd: (d) => _onScaleEnd(d, viewport),
+                      child: ClipRect(
+                      // OverflowBox fuori e Transform dentro: così il riquadro
+                      // trasformato ha la dimensione della mappa e i tocchi sui
+                      // segnaposto funzionano anche lontano dall'angolo in alto.
+                      child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      minWidth: 0,
+                      minHeight: 0,
+                      maxWidth: double.infinity,
+                      maxHeight: double.infinity,
+                      child: ValueListenableBuilder<Matrix4>(
+                      valueListenable: _tc,
+                      builder: (context, matrix, child) => Transform(transform: matrix, child: child),
                       child: SizedBox(
                         width: _canvas.width,
                         height: _canvas.height,
@@ -272,6 +340,10 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                               height: _mapSize.height,
                               child: const RepaintBoundary(child: CustomPaint(painter: StateMapPainter())),
                             ),
+                            // Nomi di contee, regioni e luoghi: dimensione fissa a schermo,
+                            // compaiono man mano che si ingrandisce.
+                            for (final l in StateMapPainter.labels)
+                              _MapLabelView(label: l, at: _offset + l.pos * _k, controller: _tc, minScale: _minScale),
                             for (final spot in spots)
                               _PinAnchor(
                                 at: _offset + spot.pos * _k,
@@ -291,6 +363,9 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                         ),
                       ),
                     ),
+                  ),
+                  ),
+                  ),
                   ),
                 ),
 
@@ -572,7 +647,7 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                           child: ScButton(
                             label: scope.lang.p.cancel,
                             kind: ScButtonKind.secondary,
-                            onTap: () => setState(() => _placing = false),
+                            onTap: _stopPlacing,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -1051,6 +1126,58 @@ class _FilterChip extends StatelessWidget {
             border: Border.all(color: active ? SC.gold.withValues(alpha: .6) : Colors.white.withValues(alpha: .12)),
           ),
           child: Text(label, style: T.ui(12, weight: 700, color: active ? SC.white : const Color(0xFFE2DAD5))),
+        ),
+      ),
+    );
+  }
+}
+
+/// Etichetta della mappa che non cresce con lo zoom.
+/// Contee: visibili da lontano. Regioni: da un primo ingrandimento.
+/// Luoghi (quartieri, isole…): solo da vicino.
+class _MapLabelView extends StatelessWidget {
+  const _MapLabelView({required this.label, required this.at, required this.controller, required this.minScale});
+  final MapLabel label;
+  final Offset at;
+  final TransformationController controller;
+  final double minScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final county = label.kind == MapLabelKind.county;
+    final style = T.ui(
+      county ? 13 : (label.kind == MapLabelKind.region ? 11.5 : 10.5),
+      weight: county ? 800 : 700,
+      color: county ? SC.white : const Color(0xFFF4F1E6),
+      spacing: county ? 1.6 : .9,
+    ).copyWith(shadows: const [
+      Shadow(color: Color(0xCC0B0A0A), blurRadius: 4),
+      Shadow(color: Color(0x990B0A0A), blurRadius: 1.5, offset: Offset(0, 1)),
+    ]);
+    return Positioned(
+      left: at.dx,
+      top: at.dy,
+      child: IgnorePointer(
+        child: ValueListenableBuilder<Matrix4>(
+          valueListenable: controller,
+          builder: (context, m, child) {
+            final s = m.getMaxScaleOnAxis();
+            final z = s / minScale;
+            final visible = switch (label.kind) {
+              MapLabelKind.county => z < 5,
+              MapLabelKind.region => z >= 1.6,
+              MapLabelKind.place => z >= 3,
+            };
+            return AnimatedOpacity(
+              opacity: visible ? 1 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: Transform.scale(scale: 1 / s, alignment: Alignment.topLeft, child: child),
+            );
+          },
+          child: FractionalTranslation(
+            translation: const Offset(-.5, -.5),
+            child: Text(label.name.toUpperCase(), maxLines: 1, softWrap: false, style: style),
+          ),
         ),
       ),
     );

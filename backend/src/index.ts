@@ -8,6 +8,9 @@
  */
 
 import { homePage, privacyPage } from "./pages";
+// Il catalogo delle carte è lo stesso file usato dall'app (una sola fonte):
+// per aggiornarlo si modifica assets/data/catalog.json e si fa `wrangler deploy`.
+import catalog from "../../assets/data/catalog.json";
 
 export interface Env {
   DB: D1Database;
@@ -21,7 +24,8 @@ export interface Env {
 const SESSION_DAYS = 30;
 const MAX_PHOTO_BYTES = 400 * 1024;          // foto già compresse dall'app
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const DEDUP_RADIUS = 30;                     // unità mappa (640×900): circa un isolato ampio
+const DEDUP_RADIUS = 40;                     // unità mappa (1060×1403): circa un isolato ampio
+const MAP_W = 1060, MAP_H = 1403;            // coordinate della mappa di Leonida (app 0.4.0+)
 const REPORTS_TO_HIDE = 3;
 const SPOTS_PER_DAY = 20;
 const USERNAME_RE = /^[a-zA-Z0-9_.]{3,20}$/;
@@ -176,6 +180,15 @@ const html = (s: string) =>
   new Response(s, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
 route("GET", "/", async (_r, env) => html(homePage(env.REPO_URL)));
 route("GET", "/privacy", async (_r, env) => html(privacyPage(env.CONTACT_EMAIL)));
+
+// ── Catalogo carte ──
+// ?v=<versione dell'app>: se è già aggiornata risponde solo {upToDate:true}.
+route("GET", "/catalog", async (req) => {
+  const v = Number(new URL(req.url).searchParams.get("v") ?? 0);
+  const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" };
+  if (v >= catalog.version) return new Response(JSON.stringify({ upToDate: true, version: catalog.version }), { headers });
+  return new Response(JSON.stringify(catalog), { headers });
+});
 
 route("GET", "/health", async () => json({ ok: true, service: "stash-club-api" }));
 
@@ -383,7 +396,7 @@ route("POST", "/spots", async (req, env) => {
   const area = String(form.get("area") ?? "").trim().slice(0, 60) || null;
   const lang = form.get("lang") === "it" ? "it" : "en";
   if (!CARD_RE.test(cardId)) throw new HttpError(400, "invalid_card");
-  if (!(x >= 0 && x <= 640 && y >= 0 && y <= 900)) throw new HttpError(400, "invalid_position");
+  if (!(x >= 0 && x <= MAP_W && y >= 0 && y <= MAP_H)) throw new HttpError(400, "invalid_position");
   if (text.length < 3 || text.length > 280) throw new HttpError(400, "invalid_text");
 
   const photos = ["photo0", "photo1"].map((k) => form.get(k)).filter((f): f is File => f instanceof File && f.size > 0);

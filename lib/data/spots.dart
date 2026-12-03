@@ -7,7 +7,7 @@ import 'api_client.dart';
 import 'session.dart';
 
 /// Una segnalazione della community: dove si trova una carta.
-/// [pos] è in coordinate della mappa (0..640 × 0..900).
+/// [pos] è in coordinate della mappa (0..1060 × 0..1403).
 class Spot {
   const Spot({
     required this.id,

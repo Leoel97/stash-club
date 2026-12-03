@@ -1,7 +1,7 @@
 name: stash_club
 description: "Stash Club — Collect. Flex. Stash in. Unofficial companion tracker for the collectible cards of GTA VI."
 publish_to: 'none'
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.8.0
@@ -18,7 +18,7 @@ dependencies:
   http: ^1.2.0                    # chiamate al backend Cloudflare
   http_parser: ^4.0.2             # tipo dei file nelle foto degli spot
   image_picker: ^1.1.2            # scelta degli screenshot per gli spot
-  flutter_secure_storage: ^10.0.0 # token di sessione nel portachiavi cifrato
+  flutter_secure_storage: ^11.2.0 # token di sessione nel portachiavi cifrato (v11: senza il vecchio EncryptedSharedPreferences)
 
 dev_dependencies:
   flutter_test:
@@ -32,6 +32,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/catalog.json
+    - assets/data/leonida_map.json
     - assets/fonts/OFL.txt
   fonts:
     - family: Playfair

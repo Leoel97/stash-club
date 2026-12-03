@@ -222,6 +222,18 @@ Log in tempo reale (utile se qualcosa non va): `npx wrangler tail`.
 
 ---
 
+### Aggiornare il catalogo delle carte
+
+Il catalogo è **un solo file**, `assets/data/catalog.json`, usato sia dall'app (copia inclusa
+nell'APK) sia dal Worker (`GET /catalog`). Per pubblicare nomi o colori nuovi:
+
+1. modifica `assets/data/catalog.json` e **aumenta `version` di 1**;
+2. da `backend/`: `npx wrangler deploy`.
+
+Le app installate lo scaricano in background e lo usano dal **prossimo avvio**.
+Non cambiare mai l'`id` di una carta già pubblicata: è quello salvato nelle collezioni
+e negli spot. Si possono cambiare nome, colore e numero, e aggiungere carte nuove.
+
 ## 4. Elenco delle API
 
 Legenda: 🔓 senza accesso · 🔐 serve il token di sessione
@@ -231,6 +243,7 @@ Legenda: 🔓 senza accesso · 🔐 serve il token di sessione
 | `GET /` | 🔓 | Home page del progetto (HTML) |
 | `GET /privacy` | 🔓 | Informativa privacy EN/IT (HTML) |
 | `GET /health` | 🔓 | Controllo che il servizio sia su |
+| `GET /catalog?v=N` | 🔓 | Catalogo carte; se `N` è già l'ultima versione risponde `{upToDate:true}` |
 | `POST /auth/google` `{idToken}` | 🔓 | Accesso: restituisce `{token, userId, isNew, profile}` |
 | `GET /me` | 🔐 | Il mio profilo |
 | `PUT /me/profile` `{username?, platform?, gamertag?}` | 🔐 | Username 3–20 caratteri (lettere, numeri, `_` `.`), unico senza distinzione maiuscole; platform `ps`/`xbox` |
@@ -253,7 +266,7 @@ Legenda: 🔓 senza accesso · 🔐 serve il token di sessione
 
 ### Regole sugli spot
 
-- **Doppioni**: se esiste già uno spot visibile per la **stessa carta** entro 30 unità di mappa
+- **Doppioni**: se esiste già uno spot visibile per la **stessa carta** entro 40 unità di mappa (mappa 1060×1403)
   (≈ un isolato), la richiesta viene rifiutata con `409 duplicate_spot` e la risposta contiene
   lo spot esistente, così l'app può mostrarlo e proporre "Found" invece di crearne un altro.
   La stessa carta in un **altro punto** della mappa è ammessa.

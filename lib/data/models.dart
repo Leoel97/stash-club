@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// Colore/variante di una carta, come riportato dalle guide della community.
 enum CardColour {
   standard, bronze, silver, gold, white, pink, dustyPink, red, deepRed,
-  blue, navyBlue, purple, green, yellow, orange, unknown;
+  blue, navyBlue, purple, green, yellow, orange, brightOrange, teal, maroon, unknown;
 
   static CardColour parse(String raw) {
     switch (raw.toUpperCase()) {
@@ -22,6 +22,9 @@ enum CardColour {
       case 'GREEN': return green;
       case 'YELLOW': return yellow;
       case 'ORANGE': return orange;
+      case 'BRIGHT_ORANGE': return brightOrange;
+      case 'TEAL': return teal;
+      case 'MAROON': return maroon;
       default: return unknown;
     }
   }
@@ -61,6 +64,9 @@ class FrameStyle {
       case CardColour.green: return FrameStyle(_metal(0xFF0C4F2D, 0xFF8DE8B4, 0xFF1E8A52), const Color(0xFF8DE8B4), Finish.sheen);
       case CardColour.yellow: return FrameStyle(_metal(0xFF7A5E00, 0xFFFFF08C, 0xFFC9A400), const Color(0xFFFFF08C), Finish.sheen);
       case CardColour.orange: return FrameStyle(_metal(0xFF7A3300, 0xFFFFBC85, 0xFFD9661A), const Color(0xFFFFBC85), Finish.sheen);
+      case CardColour.brightOrange: return FrameStyle(_metal(0xFF9A3A00, 0xFFFFD36B, 0xFFFF7A00), const Color(0xFFFFC266), Finish.holo);
+      case CardColour.teal: return FrameStyle(_metal(0xFF0B4A4A, 0xFF8FF0E4, 0xFF15918A), const Color(0xFF8FF0E4), Finish.sheen);
+      case CardColour.maroon: return FrameStyle(_metal(0xFF3A0A14, 0xFFB65A6E, 0xFF6B1426), const Color(0xFFD98A9A), Finish.sheen);
       case CardColour.standard:
         return const FrameStyle(
           LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
@@ -74,8 +80,9 @@ class FrameStyle {
   }
 }
 
-/// Una carta del catalogo. Il numero è provvisorio (non è ancora la
-/// numerazione ufficiale del gioco).
+/// Una carta del catalogo: un personaggio in una variante di colore.
+/// Il numero è l'ordine nell'album dell'app (non ancora quello ufficiale,
+/// tranne dove la community lo conosce).
 class CardEntry {
   final String id;
   final int number;

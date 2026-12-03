@@ -42,8 +42,8 @@ CREATE TABLE IF NOT EXISTS spots (
   id          TEXT PRIMARY KEY,
   card_id     TEXT NOT NULL,
   user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  x           REAL NOT NULL,                 -- coordinate mappa 0..640
-  y           REAL NOT NULL,                 -- coordinate mappa 0..900
+  x           REAL NOT NULL,                 -- coordinate mappa 0..1060
+  y           REAL NOT NULL,                 -- coordinate mappa 0..1403
   area        TEXT,
   text        TEXT NOT NULL,
   lang        TEXT NOT NULL DEFAULT 'en',

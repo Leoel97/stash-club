@@ -9,7 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class CollectionStore extends ChangeNotifier {
   CollectionStore._(this._prefs, this._owned, this._spares);
 
-  static const _key = 'collection_v1';
+  // v2: nuovo catalogo reale (0.4.0). Le collezioni con gli id vecchi
+  // ripartono da zero, perché gli stessi id ora indicano carte diverse.
+  static const _key = 'collection_v2';
   final SharedPreferences _prefs;
   final Set<String> _owned;
   final Map<String, int> _spares;
@@ -30,6 +32,22 @@ class CollectionStore extends ChangeNotifier {
       return CollectionStore._(prefs, <String>{}, <String, int>{});
     }
   }
+
+  /// Id delle carte esistenti nel catalogo: le altre (es. id di un
+  /// catalogo vecchio) vengono scartate. Impostato all'avvio.
+  Set<String>? knownIds;
+
+  /// Toglie dalla collezione le carte che il catalogo non conosce.
+  void retainKnown(Set<String> ids) {
+    knownIds = ids;
+    final before = _owned.length + _spares.length;
+    _owned.retainWhere(ids.contains);
+    _spares.removeWhere((id, _) => !ids.contains(id));
+    if (lastStashed != null && !ids.contains(lastStashed)) lastStashed = null;
+    if (_owned.length + _spares.length != before) _save();
+  }
+
+  bool _known(String id) => knownIds?.contains(id) ?? true;
 
   bool owns(String id) => _owned.contains(id);
   int sparesOf(String id) => _spares[id] ?? 0;
@@ -73,7 +91,7 @@ class CollectionStore extends ChangeNotifier {
   /// Unisce la collezione online a quella locale (primo accesso):
   /// nessuna carta va persa, per le doppie vince il numero più alto.
   void mergeFrom(Iterable<String> owned, Map<String, int> spares) {
-    _owned.addAll(owned);
+    _owned.addAll(owned.where(_known));
     spares.forEach((id, n) {
       if (_owned.contains(id) && n > sparesOf(id)) _spares[id] = n;
     });
@@ -85,7 +103,7 @@ class CollectionStore extends ChangeNotifier {
   void replaceWith(Iterable<String> owned, Map<String, int> spares) {
     _owned
       ..clear()
-      ..addAll(owned);
+      ..addAll(owned.where(_known));
     _spares
       ..clear()
       ..addAll({for (final e in spares.entries) if (_owned.contains(e.key) && e.value > 0) e.key: e.value});
