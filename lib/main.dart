@@ -1,14 +1,19 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app_scope.dart';
+import 'app/config.dart';
 import 'app/strings.dart';
 import 'app/theme.dart';
 import 'data/catalog_repository.dart';
+import 'data/api_client.dart';
 import 'data/collection_store.dart';
+import 'data/collection_sync.dart';
+import 'data/friends.dart';
+import 'data/session.dart';
+import 'data/spots.dart';
 import 'ui/shell.dart';
 
 Future<void> main() async {
@@ -30,12 +35,20 @@ Future<void> main() async {
   final catalog = await Catalog.load();
   final collection = await CollectionStore.load(prefs);
   final lang = await LangController.load(prefs);
+  final session = await Session.load(ApiClient(AppConfig.apiBaseUrl), prefs);
+  final sync = CollectionSync(session, collection, prefs);
+  final friends = FriendsController(session);
+  final spots = SpotsController(session);
 
   runApp(AppScope(
     catalog: catalog,
     collection: collection,
     lang: lang,
     prefs: prefs,
+    session: session,
+    sync: sync,
+    friends: friends,
+    spots: spots,
     child: const StashClubApp(),
   ));
 }
@@ -54,11 +67,8 @@ class StashClubApp extends StatelessWidget {
         theme: buildTheme(),
         locale: Locale(value.name),
         supportedLocales: const [Locale('en'), Locale('it')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        // Testi di sistema (Material, Cupertino e widget) in EN/IT.
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const Shell(),
       ),
     );

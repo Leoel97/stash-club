@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// La collezione dell'utente, salvata solo sul telefono (local-first).
 /// `owned`: id delle carte possedute. `spares`: numero di doppie per carta.
-/// Quando arriveranno gli account, questo stesso stato verrà sincronizzato.
+/// Con un account collegato, [CollectionSync] lo sincronizza col server.
 class CollectionStore extends ChangeNotifier {
   CollectionStore._(this._prefs, this._owned, this._spares);
 
@@ -34,6 +34,7 @@ class CollectionStore extends ChangeNotifier {
   bool owns(String id) => _owned.contains(id);
   int sparesOf(String id) => _spares[id] ?? 0;
   int get ownedCount => _owned.length;
+  int get totalSpares => _spares.values.fold(0, (a, b) => a + b);
   int ownedInSet(String setId) => _owned.where((id) => id.startsWith('$setId-')).length;
 
   void stash(String id) {
@@ -63,6 +64,32 @@ class CollectionStore extends ChangeNotifier {
     } else {
       _spares[id] = n;
     }
+    _save();
+  }
+
+  /// Stato completo, nel formato dell'API (`PUT /me/collection`).
+  Map<String, dynamic> toJson() => {'owned': _owned.toList(), 'spares': Map<String, int>.of(_spares)};
+
+  /// Unisce la collezione online a quella locale (primo accesso):
+  /// nessuna carta va persa, per le doppie vince il numero più alto.
+  void mergeFrom(Iterable<String> owned, Map<String, int> spares) {
+    _owned.addAll(owned);
+    spares.forEach((id, n) {
+      if (_owned.contains(id) && n > sparesOf(id)) _spares[id] = n;
+    });
+    _save();
+  }
+
+  /// Sostituisce la collezione locale con quella online (avvii successivi:
+  /// così anche le carte tolte da un altro telefono spariscono qui).
+  void replaceWith(Iterable<String> owned, Map<String, int> spares) {
+    _owned
+      ..clear()
+      ..addAll(owned);
+    _spares
+      ..clear()
+      ..addAll({for (final e in spares.entries) if (_owned.contains(e.key) && e.value > 0) e.key: e.value});
+    if (lastStashed != null && !_owned.contains(lastStashed)) lastStashed = null;
     _save();
   }
 

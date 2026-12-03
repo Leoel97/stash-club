@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup automatico di Android (fino ad Android 11).
+     Il portachiavi cifrato (token di sessione) NON va nel backup:
+     le sue chiavi restano nel Keystore del telefono e non si possono
+     ripristinare, quindi un ripristino produrrebbe dati illeggibili.
+     La collezione locale (FlutterSharedPreferences) resta nel backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+</full-backup-content>

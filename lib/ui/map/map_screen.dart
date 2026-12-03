@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/app_scope.dart';
@@ -8,17 +8,24 @@ import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
 import '../../data/spots.dart';
+import '../profile/profile_screen.dart' show errorText;
 import '../widgets/collectible_card.dart';
 import '../widgets/glass.dart';
+import '../widgets/sc_ui.dart';
 import '../widgets/top_row.dart';
+import 'new_spot_sheet.dart';
 import 'state_map_painter.dart';
 
 enum MapFilter { everything, missing, gold, verified }
 
 /// La Mappa: mappa disegnata da noi, navigabile con le dita (un dito per
-/// spostarsi, due per lo zoom), ping delle segnalazioni e scheda di dettaglio.
+/// spostarsi, due per lo zoom), spot della community, scheda di dettaglio
+/// e pubblicazione di nuovi spot (segnaposto al centro dello schermo).
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key, required this.onOpenProfile});
+  const MapScreen({super.key, required this.active, required this.onOpenProfile});
+
+  /// true quando la scheda Mappa è visibile: si ricaricano gli spot.
+  final bool active;
   final VoidCallback onOpenProfile;
 
   @override
@@ -48,7 +55,10 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
   bool _initialised = false;
   String? _selected;
   MapFilter _filter = MapFilter.everything;
-  final Set<String> _confirmed = {};
+
+  /// Modalità "posiziona il segnaposto" per un nuovo spot.
+  bool _placing = false;
+  Size _viewport = Size.zero;
 
   @override
   void initState() {
@@ -60,6 +70,25 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
         _fromX + (_toX - _fromX) * t,
         _fromY + (_toY - _fromY) * t,
       );
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.active) _loadSpots();
+  }
+
+  @override
+  void didUpdateWidget(MapScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active) _loadSpots();
+  }
+
+  /// Dopo il frame: caricare notifica i listener, non si può durante la build.
+  void _loadSpots({bool force = false}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) AppScope.of(context).spots.load(force: force);
     });
   }
 
@@ -130,12 +159,17 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
   void _showAll(Size viewport) => _animateTo(_minScale, 0, 0);
 
   List<Spot> _visibleSpots(CardLookup lookup) {
-    final store = AppScope.of(context).collection;
+    final scope = AppScope.of(context);
+    final store = scope.collection;
     final q = _search.text.trim().toLowerCase();
-    return SampleSpots.spots.where((sp) {
+    return scope.spots.spots.where((sp) {
       final card = lookup.card(sp.cardId);
-      final mine = store.owns(sp.cardId) || _confirmed.contains(sp.id);
-      if (q.isNotEmpty && !(card?.name.toLowerCase().contains(q) ?? false) && !sp.area.toLowerCase().contains(q)) return false;
+      final mine = store.owns(sp.cardId) || sp.foundByMe;
+      if (q.isNotEmpty &&
+          !(card?.name.toLowerCase().contains(q) ?? false) &&
+          !(sp.area?.toLowerCase().contains(q) ?? false)) {
+        return false;
+      }
       switch (_filter) {
         case MapFilter.everything:
           return true;
@@ -144,9 +178,52 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
         case MapFilter.gold:
           return card?.colour == CardColour.gold;
         case MapFilter.verified:
-          return sp.confirmations + (_confirmed.contains(sp.id) ? 1 : 0) >= 10;
+          return sp.verified;
       }
     }).toList();
+  }
+
+  // ───────────── nuovo spot ─────────────
+
+  void _startPlacing() {
+    final scope = AppScope.of(context);
+    final sp = scope.lang.sp;
+    HapticFeedback.lightImpact();
+    if (!scope.session.signedIn || scope.session.needsUsername) {
+      toastSc(context, sp.signInToShare);
+      widget.onOpenProfile();
+      return;
+    }
+    setState(() {
+      _placing = true;
+      _selected = null;
+    });
+  }
+
+  /// Punto della mappa (coordinate base 640×900) sotto il centro dello schermo.
+  Offset _centerOnMap() {
+    final c = _viewport.center(Offset.zero);
+    final scene = Offset((c.dx - _x) / _s, (c.dy - _y) / _s);
+    return (scene - _offset) / _k;
+  }
+
+  bool _insideMap(Offset p) =>
+      p.dx >= 0 && p.dy >= 0 && p.dx <= StateMapPainter.baseSize.width && p.dy <= StateMapPainter.baseSize.height;
+
+  Future<void> _confirmPlace() async {
+    final scope = AppScope.of(context);
+    final pos = _centerOnMap();
+    if (!_insideMap(pos)) {
+      toastSc(context, scope.lang.sp.outsideMap);
+      return;
+    }
+    final result = await showNewSpotSheet(context, pos);
+    if (!mounted || result == null) return;
+    setState(() {
+      _placing = false;
+      _selected = result.spot.id;
+    });
+    toastSc(context, result.duplicate ? scope.lang.sp.duplicate : scope.lang.sp.published);
   }
 
   @override
@@ -155,17 +232,19 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     final lookup = CardLookup(scope);
     final pad = MediaQuery.paddingOf(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([scope.lang, scope.collection]),
+      listenable: Listenable.merge([scope.lang, scope.collection, scope.spots, scope.session]),
       builder: (context, _) {
         final s = scope.lang.s;
         final m = scope.lang.m;
+        final sp = scope.lang.sp;
         final spots = _visibleSpots(lookup);
-        final selected = spots.where((x) => x.id == _selected).firstOrNull;
+        final selected = _placing ? null : scope.spots.spots.where((x) => x.id == _selected).firstOrNull;
         return GestureDetector(
           behavior: HitTestBehavior.translucent,
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
           child: LayoutBuilder(builder: (context, box) {
             final viewport = box.biggest;
+            _viewport = viewport;
             _fit(viewport);
             return Stack(
               children: [
@@ -193,26 +272,18 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                               height: _mapSize.height,
                               child: const RepaintBoundary(child: CustomPaint(painter: StateMapPainter())),
                             ),
-                            for (final c in SampleSpots.clusters)
+                            for (final spot in spots)
                               _PinAnchor(
-                                at: _offset + c.pos * _k,
-                                controller: _tc,
-                                child: _ClusterPin(
-                                  count: c.count,
-                                  onTap: () => _zoomAt(2, _sceneToScreen(_offset + c.pos * _k), viewport),
-                                ),
-                              ),
-                            for (final sp in spots)
-                              _PinAnchor(
-                                at: _offset + sp.pos * _k,
+                                at: _offset + spot.pos * _k,
                                 controller: _tc,
                                 child: _SpotPin(
-                                  card: lookup.card(sp.cardId),
-                                  owned: scope.collection.owns(sp.cardId) || _confirmed.contains(sp.id),
-                                  selected: sp.id == _selected,
+                                  card: lookup.card(spot.cardId),
+                                  owned: scope.collection.owns(spot.cardId) || spot.foundByMe,
+                                  selected: spot.id == _selected,
                                   onTap: () {
+                                    if (_placing) return;
                                     HapticFeedback.selectionClick();
-                                    setState(() => _selected = sp.id);
+                                    setState(() => _selected = spot.id);
                                   },
                                 ),
                               ),
@@ -224,6 +295,7 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                 ),
 
                 // Intestazione: profilo + lingua, ricerca, filtri.
+                if (!_placing)
                 Positioned(
                   top: pad.top + 8,
                   left: 14,
@@ -256,8 +328,14 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                                 ),
                               ),
                             ),
-                            Text(m.spotsShared.replaceAll('{n}', '${SampleSpots.spots.length + SampleSpots.clusters.fold<int>(0, (a, c) => a + c.count)}'),
-                                style: T.ui(10, weight: 700, color: Colors.white70, spacing: .8)),
+                            if (scope.spots.loading)
+                              const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: SC.gold))
+                            else
+                              GestureDetector(
+                                onTap: () => scope.spots.load(force: true),
+                                child: Text(m.spotsShared.replaceAll('{n}', '${scope.spots.spots.length}'),
+                                    style: T.ui(10, weight: 700, color: Colors.white70, spacing: .8)),
+                              ),
                           ],
                         ),
                       ),
@@ -309,31 +387,52 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                   ),
                 ),
 
+                // Nessuno spot ancora / errore di caricamento.
+                if (!_placing && selected == null && scope.spots.loadedOnce && scope.spots.spots.isEmpty)
+                  Positioned(
+                    left: 24,
+                    right: 24,
+                    bottom: 166 + pad.bottom,
+                    child: Center(
+                      child: Glass(
+                        radius: 16,
+                        tint: const Color(0xD9161011),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        child: Text(sp.noSpotsYet, textAlign: TextAlign.center, style: T.ui(12.5, weight: 600)),
+                      ),
+                    ),
+                  ),
+                if (!_placing && selected == null && scope.spots.error != null && !scope.spots.loadedOnce)
+                  Positioned(
+                    left: 24,
+                    right: 24,
+                    bottom: 166 + pad.bottom,
+                    child: Center(
+                      child: GestureDetector(
+                        onTap: () => scope.spots.load(force: true),
+                        child: Glass(
+                          radius: 16,
+                          tint: const Color(0xD9161011),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          child: Text(sp.loadError, textAlign: TextAlign.center, style: T.ui(12.5, weight: 600, color: SC.gold)),
+                        ),
+                      ),
+                    ),
+                  ),
+
                 // Pulsante "Segnala uno spot": visibile quando nessuno spot è aperto.
-                // Per ora mostra solo un avviso; funzionerà con gli account.
                 AnimatedPositioned(
                   duration: const Duration(milliseconds: 320),
                   curve: Curves.easeOutCubic,
                   left: 0,
                   right: 0,
-                  bottom: selected == null ? 100 + pad.bottom : -80,
+                  bottom: selected == null && !_placing ? 100 + pad.bottom : -80,
                   child: Center(
                     child: Semantics(
                       button: true,
                       label: m.shareSpot,
                       child: GestureDetector(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(SnackBar(
-                              behavior: SnackBarBehavior.floating,
-                              margin: EdgeInsets.fromLTRB(14, 0, 14, 170 + pad.bottom),
-                              backgroundColor: const Color(0xF2140E10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: SC.gold.withValues(alpha: .4))),
-                              content: Text(m.shareSpotSoon, style: T.ui(13, color: Colors.white, height: 1.4)),
-                            ));
-                        },
+                        onTap: _startPlacing,
                         child: Container(
                           height: 50,
                           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -372,24 +471,116 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                           lang: scope.lang.value,
                           s: s,
                           m: m,
-                          owned: scope.collection.owns(selected.cardId),
-                          confirmed: _confirmed.contains(selected.id),
+                          sp: sp,
+                          mine: scope.spots.isMine(selected),
                           onClose: () => setState(() => _selected = null),
-                          onFound: () {
+                          onFound: () async {
+                            if (!scope.session.signedIn) {
+                              toastSc(context, sp.signInToConfirm);
+                              return;
+                            }
                             HapticFeedback.mediumImpact();
-                            setState(() => _confirmed.contains(selected.id) ? _confirmed.remove(selected.id) : _confirmed.add(selected.id));
+                            try {
+                              await scope.spots.toggleFound(selected);
+                            } catch (e) {
+                              if (context.mounted) toastSc(context, errorText(e, scope.lang.p));
+                            }
                           },
                           onShare: () {
                             final card = lookup.card(selected.cardId);
-                            Clipboard.setData(ClipboardData(text: '${card?.name ?? ''} — ${selected.area}: ${selected.textEn} (Stash Club)'));
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${m.share} ✓')));
+                            final where = selected.area == null ? '' : ' — ${selected.area}';
+                            Clipboard.setData(ClipboardData(text: '${card?.name ?? ''}$where: ${selected.text} (Stash Club)'));
+                            toastSc(context, '${m.share} ✓');
                           },
-                          onReport: () {
-                            HapticFeedback.lightImpact();
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${m.reportWrong} ✓')));
+                          onReport: () async {
+                            if (!scope.session.signedIn) {
+                              toastSc(context, sp.signInToReport);
+                              return;
+                            }
+                            final p = scope.lang.p;
+                            final ok = await confirmSc(context,
+                                title: sp.reportTitle, text: sp.reportText, confirm: sp.reportConfirm, cancel: p.cancel, danger: true);
+                            if (!ok) return;
+                            try {
+                              await scope.spots.report(selected);
+                              if (context.mounted) toastSc(context, sp.reported);
+                            } catch (e) {
+                              if (context.mounted) toastSc(context, errorText(e, p));
+                            }
+                          },
+                          onDelete: () async {
+                            final p = scope.lang.p;
+                            final ok = await confirmSc(context,
+                                title: sp.deleteSpot, text: sp.deleteSpotText, confirm: sp.deleteSpot, cancel: p.cancel, danger: true);
+                            if (!ok) return;
+                            try {
+                              await scope.spots.delete(selected);
+                              if (!context.mounted) return;
+                              setState(() => _selected = null);
+                              toastSc(context, sp.spotDeleted);
+                            } catch (e) {
+                              if (context.mounted) toastSc(context, errorText(e, p));
+                            }
                           },
                         ),
                 ),
+
+                // Modalità "posiziona il segnaposto": mirino al centro,
+                // istruzioni in alto, Annulla / Avanti in basso.
+                if (_placing) ...[
+                  IgnorePointer(
+                    child: Center(
+                      child: Transform.translate(
+                        offset: const Offset(0, -31),
+                        child: const _PlacingPin(),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: pad.top + 8,
+                    left: 14,
+                    right: 14,
+                    child: Glass(
+                      radius: 20,
+                      tint: const Color(0xF0161011),
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.add_location_alt_rounded, color: SC.gold, size: 26),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(sp.placeTitle, style: T.ui(15, weight: 700)),
+                                const SizedBox(height: 2),
+                                Text(sp.placeHint, style: T.ui(12, color: SC.muted, height: 1.35)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 14,
+                    right: 14,
+                    bottom: 100 + pad.bottom,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ScButton(
+                            label: scope.lang.p.cancel,
+                            kind: ScButtonKind.secondary,
+                            onTap: () => setState(() => _placing = false),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: ScButton(label: sp.next, icon: Icons.arrow_forward_rounded, onTap: _confirmPlace)),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             );
           }),
@@ -397,8 +588,6 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
       },
     );
   }
-
-  Offset _sceneToScreen(Offset scene) => MatrixUtils.transformPoint(_tc.value, scene);
 }
 
 /// Cerca carte e serie per id.
@@ -435,37 +624,6 @@ class _PinAnchor extends StatelessWidget {
         valueListenable: controller,
         builder: (context, m, child) => Transform.scale(scale: 1 / m.getMaxScaleOnAxis(), child: child),
         child: child,
-      ),
-    );
-  }
-}
-
-class _ClusterPin extends StatelessWidget {
-  const _ClusterPin({required this.count, required this.onTap});
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '$count',
-      child: GestureDetector(
-        onTap: onTap,
-        child: Center(
-          child: Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xE05C1221),
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: SC.gold.withValues(alpha: .6), width: 1.5),
-              boxShadow: const [BoxShadow(color: Color(0x8C000000), blurRadius: 14, offset: Offset(0, 6))],
-            ),
-            child: Text('$count', style: T.mono(12)),
-          ),
-        ),
       ),
     );
   }
@@ -585,12 +743,13 @@ class _SpotSheet extends StatelessWidget {
     required this.lang,
     required this.s,
     required this.m,
-    required this.owned,
-    required this.confirmed,
+    required this.sp,
+    required this.mine,
     required this.onClose,
     required this.onFound,
     required this.onShare,
     required this.onReport,
+    required this.onDelete,
   });
 
   final Spot spot;
@@ -599,16 +758,24 @@ class _SpotSheet extends StatelessWidget {
   final AppLang lang;
   final S s;
   final M m;
-  final bool owned;
-  final bool confirmed;
-  final VoidCallback onClose, onFound, onShare, onReport;
+  final SP sp;
+  final bool mine;
+  final VoidCallback onClose, onFound, onShare, onReport, onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final count = spot.confirmations + (confirmed ? 1 : 0);
-    final verified = count >= 10;
+    final verified = spot.verified;
     final it = lang == AppLang.it;
-    final done = confirmed;
+    final done = spot.foundByMe;
+    // Testo originale; se è scritto nell'altra lingua lo indichiamo
+    // (la traduzione automatica sul telefono arriverà in un blocco successivo).
+    final otherLang = spot.lang != lang.name;
+    final who = mine ? sp.yours : '@${spot.author ?? '—'}';
+    final details = [
+      set.name,
+      card == null ? s.colourUnknown : s.colours[card!.colour]!,
+      if (spot.area != null) spot.area!,
+    ].join(' · ');
     return Glass(
       radius: 26,
       blur: 30,
@@ -634,8 +801,7 @@ class _SpotSheet extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(card?.name ?? '—', style: T.ui(20, weight: 700, height: 1.15)),
                     const SizedBox(height: 2),
-                    Text('${set.name} · ${card == null ? s.colourUnknown : s.colours[card!.colour]} · ${spot.area}',
-                        style: T.ui(12, weight: 600, color: Colors.white.withValues(alpha: .85))),
+                    Text(details, style: T.ui(12, weight: 600, color: Colors.white.withValues(alpha: .85))),
                   ],
                 ),
               ),
@@ -678,39 +844,49 @@ class _SpotSheet extends StatelessWidget {
               const SizedBox(width: 8),
               _SquareBtn(icon: Icons.ios_share_rounded, label: m.share, onTap: onShare),
               const SizedBox(width: 8),
-              _SquareBtn(icon: Icons.flag_outlined, label: m.reportWrong, onTap: onReport, color: const Color(0xFFF08A97)),
+              if (mine)
+                _SquareBtn(icon: Icons.delete_outline_rounded, label: sp.deleteSpot, onTap: onDelete, color: const Color(0xFFF08A97))
+              else
+                _SquareBtn(icon: Icons.flag_outlined, label: m.reportWrong, onTap: onReport, color: const Color(0xFFF08A97)),
             ],
           ),
           const SizedBox(height: 12),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: Text(it ? spot.textIt : spot.textEn,
-                key: ValueKey(lang), style: T.ui(13.5, color: Colors.white, height: 1.5)),
-          ),
-          if (it) ...[
+          Text(spot.text, style: T.ui(13.5, color: Colors.white, height: 1.5)),
+          if (otherLang) ...[
             const SizedBox(height: 6),
             Row(
               children: [
                 const Icon(Icons.translate_rounded, size: 13, color: SC.gold),
                 const SizedBox(width: 6),
-                Text(m.translated, style: T.ui(11, color: Colors.white70)),
+                Text(spot.lang == 'it' ? sp.writtenInIt : sp.writtenInEn, style: T.ui(11, color: Colors.white70)),
               ],
             ),
           ],
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _PhotoSlot(label: m.playerPhoto)),
-              const SizedBox(width: 8),
-              Expanded(child: _PhotoSlot(label: m.playerPhoto)),
-            ],
-          ),
+          if (spot.photoIds.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (var i = 0; i < spot.photoIds.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: _Photo(url: spot.photoUrl(spot.photoIds[i]), label: m.playerPhoto)),
+                ],
+                if (spot.photoIds.length == 1) const Expanded(child: SizedBox()),
+              ],
+            ),
+          ],
           const SizedBox(height: 10),
           Row(
             children: [
-              Text('@${spot.author} · ${spot.ago}', style: T.ui(11, weight: 600, color: Colors.white70)),
+              Flexible(
+                child: Text(
+                  '$who · ${spot.ago(it: it)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: T.ui(11, weight: 600, color: mine ? SC.gold : Colors.white70),
+                ),
+              ),
               const Spacer(),
-              Text('$count ', style: T.mono(11, color: SC.goldLight)),
+              Text('${spot.found} ', style: T.mono(11, color: SC.goldLight)),
               Text(m.confirmations, style: T.ui(11, weight: 600, color: Colors.white70)),
             ],
           ),
@@ -720,27 +896,77 @@ class _SpotSheet extends StatelessWidget {
   }
 }
 
-class _PhotoSlot extends StatelessWidget {
-  const _PhotoSlot({required this.label});
+/// Miniatura di uno screenshot; tocca per vederlo a tutto schermo.
+class _Photo extends StatelessWidget {
+  const _Photo({required this.url, required this.label});
+  final String url;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 70,
-      decoration: BoxDecoration(
-        color: const Color(0xFF141112),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: .06)),
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: () => showDialog<void>(
+          context: context,
+          barrierColor: const Color(0xF2000000),
+          builder: (ctx) => GestureDetector(
+            onTap: () => Navigator.pop(ctx),
+            child: InteractiveViewer(
+              maxScale: 5,
+              child: Center(child: Image.network(url, fit: BoxFit.contain)),
+            ),
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            height: 78,
+            color: const Color(0xFF141112),
+            child: Image.network(
+              url,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              loadingBuilder: (context, child, progress) => progress == null
+                  ? child
+                  : const Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 1.6, color: SC.gold))),
+              errorBuilder: (context, _, __) => const Center(child: Icon(Icons.broken_image_outlined, color: Colors.white38)),
+            ),
+          ),
+        ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.photo_camera_outlined, size: 18, color: Colors.white60),
-          const SizedBox(height: 4),
-          Text(label, style: T.ui(10, weight: 600, color: Colors.white70)),
-        ],
-      ),
+    );
+  }
+}
+
+/// Segnaposto al centro dello schermo durante la scelta del punto.
+class _PlacingPin extends StatelessWidget {
+  const _PlacingPin();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: SC.bordeauxGradient,
+            border: Border.all(color: SC.goldLight, width: 2),
+            boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 16, offset: Offset(0, 8))],
+          ),
+          child: const Icon(Icons.style_rounded, color: SC.goldLight, size: 22),
+        ),
+        Container(width: 3, height: 14, color: SC.goldLight),
+        Container(
+          width: 10,
+          height: 5,
+          decoration: BoxDecoration(color: Colors.black.withValues(alpha: .5), borderRadius: BorderRadius.circular(99)),
+        ),
+      ],
     );
   }
 }

@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app/app_scope.dart';
 import '../app/theme.dart';
-import 'about/about_page.dart';
 import 'map/map_screen.dart';
-import 'placeholder_screen.dart';
+import 'profile/profile_screen.dart';
 import 'showcase/showcase_screen.dart';
 import 'widgets/glass_nav_bar.dart';
 
@@ -37,14 +36,8 @@ class _ShellState extends State<Shell> {
                 sizing: StackFit.expand,
                 children: [
                   ShowcaseScreen(onOpenProfile: () => setState(() => _index = 2)),
-                  MapScreen(onOpenProfile: () => setState(() => _index = 2)),
-                  PlaceholderScreen(
-                    icon: Icons.person_outline_rounded,
-                    title: s.profile,
-                    text: s.profileSoon,
-                    actionLabel: scope.lang.m.about,
-                    onAction: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutPage())),
-                  ),
+                  MapScreen(active: _index == 1, onOpenProfile: () => setState(() => _index = 2)),
+                  ProfileScreen(active: _index == 2),
                 ],
               ),
               Positioned(

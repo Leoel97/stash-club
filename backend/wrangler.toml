@@ -1,0 +1,21 @@
+# Stash Club API – Cloudflare Worker
+name = "stash-club-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# ID client OAuth di tipo "Applicazione web" creato su Google Cloud (vedi docs/BACKEND.md).
+GOOGLE_WEB_CLIENT_ID = "277046605706-meq0gfh17r37ce9fgr67l3kqvm96g666.apps.googleusercontent.com"
+# Email di contatto mostrata nell'informativa privacy (/privacy). Visibile pubblicamente.
+CONTACT_EMAIL = "skinwebcontent@gmail.com"
+# Repo pubblico da cui si scarica l'APK (link nella home page).
+REPO_URL = "https://github.com/Leoel97/stash-club"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stash-club"
+# Dopo `npx wrangler d1 create stash-club` incolla qui l'id che ti restituisce.
+database_id = "3e195c07-11af-4d3c-96c8-aeb393397de1"
+
+[observability]
+enabled = true

@@ -1,6 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pannello in vetro (glassmorphism): sfocatura dello sfondo,
 /// leggera tinta chiara, bordo sottile e filo di luce in alto.

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Mappa completa dello stato, disegnata da noi in stile cartina
 /// (non è la mappa ufficiale del gioco): entroterra a nord, penisola verso
@@ -14,6 +14,36 @@ class StateMapPainter extends CustomPainter {
 
   // Punti di riferimento usati anche dalla schermata (centratura iniziale).
   static const viceCity = Offset(540, 595);
+
+  /// Centri delle regioni con nome, per dare un'etichetta agli spot.
+  static const _regionCenters = <String, Offset>{
+    'Vice City': Offset(540, 595),
+    'Vice Beach': Offset(600, 595),
+    'Grassrivers': Offset(460, 660),
+    'Leonida Keys': Offset(380, 845),
+    'Ambrosia': Offset(330, 190),
+    'Port Gellhorn': Offset(120, 270),
+    'Mount Kalaga': Offset(470, 110),
+  };
+
+  /// Regione del punto [p] (coordinate base 640×900): prima le aree
+  /// disegnate (Vice Beach, Vice City, Grassrivers), poi la più vicina.
+  static String regionAt(Offset p) {
+    if (viceBeach.contains(p)) return 'Vice Beach';
+    if (viceCityArea.contains(p)) return 'Vice City';
+    if (grassrivers.contains(p)) return 'Grassrivers';
+    if (p.dy > 780) return 'Leonida Keys';
+    var best = 'Vice City';
+    var bestD = double.infinity;
+    _regionCenters.forEach((name, c) {
+      final d = (c - p).distanceSquared;
+      if (d < bestD) {
+        bestD = d;
+        best = name;
+      }
+    });
+    return best;
+  }
 
   static Path get mainland => Path()
     ..moveTo(0, 0)

@@ -15,6 +15,12 @@ on:
 permissions:
   contents: write
 
+# Un solo run per tag: se lo stesso tag arriva due volte, il run doppio
+# viene annullato (evita release scritte due volte).
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Colore/variante di una carta, come riportato dalle guide della community.
 enum CardColour {

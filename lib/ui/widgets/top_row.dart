@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_scope.dart';
 import '../../app/strings.dart';
@@ -30,7 +30,17 @@ class TopRow extends StatelessWidget {
                 border: Border.all(color: SC.gold, width: 1.5),
                 boxShadow: const [BoxShadow(color: SC.black, spreadRadius: 2)],
               ),
-              child: const Icon(Icons.person_rounded, color: SC.goldLight, size: 22),
+              alignment: Alignment.center,
+              // Con un account mostra l'iniziale dello username.
+              child: ListenableBuilder(
+                listenable: scope.session,
+                builder: (context, _) {
+                  final name = scope.session.profile?.username;
+                  return name == null || name.isEmpty
+                      ? const Icon(Icons.person_rounded, color: SC.goldLight, size: 22)
+                      : Text(name.substring(0, 1).toUpperCase(), style: T.display(20, color: SC.goldLight));
+                },
+              ),
             ),
           ),
         ),

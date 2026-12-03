@@ -1,6 +1,4 @@
-import 'dart:ui' show FontVariation;
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Palette Stash Club: nero opaco, bordeaux, bianco caldo, dettagli oro.
 class SC {

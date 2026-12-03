@@ -1,82 +1,223 @@
 import 'dart:ui' show Offset;
 
-/// Una segnalazione della community: dove si trova una carta.
-/// `pos` è in coordinate della mappa (0..640 × 0..900).
-/// Per ora i dati sono di esempio e locali; con il backend arriveranno
-/// dal server e il testo verrà tradotto sul telefono.
-class Spot {
-  final String id;
-  final String cardId;
-  final Offset pos;
-  final String area;
-  final String textEn;
-  final String textIt;
-  final String author;
-  final String ago;
-  final int confirmations;
+import 'package:flutter/foundation.dart';
 
+import '../app/config.dart';
+import 'api_client.dart';
+import 'session.dart';
+
+/// Una segnalazione della community: dove si trova una carta.
+/// [pos] è in coordinate della mappa (0..640 × 0..900).
+class Spot {
   const Spot({
     required this.id,
     required this.cardId,
     required this.pos,
     required this.area,
-    required this.textEn,
-    required this.textIt,
+    required this.text,
+    required this.lang,
     required this.author,
-    required this.ago,
-    required this.confirmations,
+    required this.createdAt,
+    required this.found,
+    required this.foundByMe,
+    required this.photoIds,
   });
 
-  bool get verified => confirmations >= 10;
-}
+  /// Con almeno questo numero di conferme "Trovata" lo spot è "Verificato".
+  static const verifiedAt = 3;
 
-/// Gruppo di segnalazioni vicine (mostrato come quadrato con il numero).
-class SpotCluster {
+  final String id;
+  final String cardId;
   final Offset pos;
-  final int count;
-  const SpotCluster(this.pos, this.count);
+  final String? area;
+  final String text;
+  final String lang; // 'en' | 'it': lingua in cui è stato scritto
+  final String? author;
+  final DateTime createdAt;
+  final int found;
+  final bool foundByMe;
+  final List<String> photoIds;
+
+  bool get verified => found >= verifiedAt;
+
+  String photoUrl(String photoId) => '${AppConfig.apiBaseUrl}/photos/$photoId';
+
+  /// "ora", "5m", "3h", "2g" … (abbreviazioni neutre per EN/IT).
+  String ago({bool it = false}) {
+    final d = DateTime.now().difference(createdAt);
+    if (d.inMinutes < 1) return it ? 'ora' : 'now';
+    if (d.inHours < 1) return '${d.inMinutes}m';
+    if (d.inDays < 1) return '${d.inHours}h';
+    return it ? '${d.inDays}g' : '${d.inDays}d';
+  }
+
+  Spot copyWith({int? found, bool? foundByMe}) => Spot(
+        id: id,
+        cardId: cardId,
+        pos: pos,
+        area: area,
+        text: text,
+        lang: lang,
+        author: author,
+        createdAt: createdAt,
+        found: found ?? this.found,
+        foundByMe: foundByMe ?? this.foundByMe,
+        photoIds: photoIds,
+      );
+
+  factory Spot.fromJson(Map<String, dynamic> j) => Spot(
+        id: j['id'] as String,
+        cardId: j['cardId'] as String,
+        pos: Offset((j['x'] as num).toDouble(), (j['y'] as num).toDouble()),
+        area: j['area'] as String?,
+        text: j['text'] as String,
+        lang: (j['lang'] as String?) ?? 'en',
+        author: j['author'] as String?,
+        createdAt: DateTime.fromMillisecondsSinceEpoch(((j['createdAt'] as num?) ?? 0).toInt() * 1000),
+        found: ((j['found'] as num?) ?? 0).toInt(),
+        foundByMe: j['foundByMe'] == true,
+        photoIds: ((j['photoIds'] as List?) ?? const []).cast<String>(),
+      );
 }
 
-/// Dati di esempio per costruire e provare la mappa.
-class SampleSpots {
-  static const spots = [
-    Spot(
-      id: 's1', cardId: 'fla-04', pos: Offset(548, 612), area: 'Vice City',
-      textEn: 'Back room of the diner by the beach strip, on the counter next to the register.',
-      textIt: 'Retro della tavola calda vicino al lungomare, sul bancone accanto alla cassa.',
-      author: 'neonrunner', ago: '2h', confirmations: 14,
-    ),
-    Spot(
-      id: 's2', cardId: 'nar-02', pos: Offset(600, 585), area: 'Vice Beach',
-      textEn: 'Marina workshop, inside the red toolbox on the top shelf. The side door is open at night.',
-      textIt: 'Officina della marina, dentro la cassetta degli attrezzi rossa sullo scaffale alto. Di notte la porta laterale è aperta.',
-      author: 'gatorqueen', ago: '5h', confirmations: 11,
-    ),
-    Spot(
-      id: 's3', cardId: 'fla-09', pos: Offset(122, 262), area: 'Port Gellhorn',
-      textEn: 'Yellow phone box outside the gas station on the county road.',
-      textIt: 'Cabina telefonica gialla fuori dalla stazione di servizio sulla strada provinciale.',
-      author: 'lumberjack_ty', ago: '40m', confirmations: 2,
-    ),
-    Spot(
-      id: 's4', cardId: 'pou-01', pos: Offset(336, 184), area: 'Ambrosia',
-      textEn: 'Under the bleachers of the high school field, next to the scoreboard.',
-      textIt: 'Sotto le tribune del campo della scuola superiore, vicino al tabellone.',
-      author: 'saltydog', ago: '1d', confirmations: 23,
-    ),
-    Spot(
-      id: 's5', cardId: 'fla-07', pos: Offset(388, 826), area: 'Leonida Keys',
-      textEn: 'Bait shop on the second key, on the shelf behind the fishing rods.',
-      textIt: 'Negozio di esche sulla seconda isola, sullo scaffale dietro le canne da pesca.',
-      author: 'saltydog', ago: '3d', confirmations: 31,
-    ),
-  ];
+/// Errore "spot già presente qui": contiene lo spot esistente.
+class DuplicateSpot implements Exception {
+  const DuplicateSpot(this.existing);
+  final Spot existing;
+}
 
-  static const clusters = [
-    SpotCluster(Offset(522, 560), 13),
-    SpotCluster(Offset(560, 650), 6),
-    SpotCluster(Offset(460, 680), 4),
-    SpotCluster(Offset(556, 300), 8),
-    SpotCluster(Offset(470, 120), 3),
-  ];
+/// Una foto pronta da inviare (già compressa dal selettore).
+class SpotPhoto {
+  const SpotPhoto(this.bytes, this.mime);
+  final Uint8List bytes;
+  final String mime;
+}
+
+/// Gli spot della mappa: lettura (anche senza account), "Trovata",
+/// segnalazione, cancellazione e pubblicazione.
+class SpotsController extends ChangeNotifier {
+  SpotsController(this._session) {
+    // Al cambio di account cambia "Trovata da me": si ricarica.
+    _session.addListener(_onSession);
+    _wasSignedIn = _session.signedIn;
+  }
+
+  final Session _session;
+  bool _wasSignedIn = false;
+
+  List<Spot> _spots = const [];
+  bool loading = false;
+  bool loadedOnce = false;
+  ApiException? error;
+  DateTime? _lastLoad;
+
+  List<Spot> get spots => _spots;
+
+  void _onSession() {
+    if (_session.signedIn != _wasSignedIn) {
+      _wasSignedIn = _session.signedIn;
+      load(force: true);
+    }
+  }
+
+  /// true se lo spot è stato pubblicato dall'utente collegato.
+  bool isMine(Spot s) {
+    final me = _session.profile?.username;
+    return me != null && s.author != null && s.author!.toLowerCase() == me.toLowerCase();
+  }
+
+  /// Ricarica dal server. Senza [force] non ricarica se l'ultima lettura
+  /// è di meno di 30 secondi fa (si entra spesso nella scheda Mappa).
+  Future<void> load({bool force = false}) async {
+    if (loading) return;
+    if (!force && _lastLoad != null && DateTime.now().difference(_lastLoad!) < const Duration(seconds: 30)) return;
+    loading = true;
+    notifyListeners();
+    try {
+      final res = await _session.api.get('/spots');
+      _spots = (res['spots'] as List).map((e) => Spot.fromJson(e as Map<String, dynamic>)).toList();
+      error = null;
+      loadedOnce = true;
+      _lastLoad = DateTime.now();
+    } on ApiException catch (e) {
+      error = e;
+    } finally {
+      loading = false;
+      notifyListeners();
+    }
+  }
+
+  void _replace(Spot s) {
+    _spots = [for (final x in _spots) x.id == s.id ? s : x];
+    notifyListeners();
+  }
+
+  /// "Trovata": aggiunge o toglie la conferma. Aggiorna subito la UI
+  /// e la riallinea con la risposta del server.
+  Future<void> toggleFound(Spot s) async {
+    _replace(s.copyWith(foundByMe: !s.foundByMe, found: s.found + (s.foundByMe ? -1 : 1)));
+    try {
+      final res = await _session.api.post('/spots/${s.id}/confirm');
+      _replace(s.copyWith(foundByMe: res['foundByMe'] == true, found: (res['found'] as num).toInt()));
+    } catch (_) {
+      _replace(s); // torna com'era
+      rethrow;
+    }
+  }
+
+  /// Segnala uno spot sbagliato. Se il server lo nasconde, sparisce dalla mappa.
+  Future<void> report(Spot s) async {
+    final res = await _session.api.post('/spots/${s.id}/report', {'reason': 'wrong_spot'});
+    if (res['hidden'] == true) {
+      _spots = _spots.where((x) => x.id != s.id).toList();
+      notifyListeners();
+    }
+  }
+
+  Future<void> delete(Spot s) async {
+    await _session.api.delete('/spots/${s.id}');
+    _spots = _spots.where((x) => x.id != s.id).toList();
+    notifyListeners();
+  }
+
+  /// Pubblica uno spot. Lancia [DuplicateSpot] se la stessa carta è già
+  /// segnalata nello stesso punto.
+  Future<Spot> create({
+    required String cardId,
+    required Offset pos,
+    required String text,
+    required String lang,
+    String? area,
+    List<SpotPhoto> photos = const [],
+  }) async {
+    final files = <ApiFile>[
+      for (var i = 0; i < photos.length && i < 2; i++)
+        ApiFile(
+          field: 'photo$i',
+          bytes: photos[i].bytes,
+          mime: photos[i].mime,
+          filename: 'photo$i.${photos[i].mime.split('/').last}',
+        ),
+    ];
+    try {
+      final res = await _session.api.postMultipart('/spots', {
+        'cardId': cardId,
+        'x': pos.dx.toStringAsFixed(1),
+        'y': pos.dy.toStringAsFixed(1),
+        'text': text.trim(),
+        'lang': lang,
+        if (area != null && area.trim().isNotEmpty) 'area': area.trim(),
+      }, files);
+      final spot = Spot.fromJson(res['spot'] as Map<String, dynamic>);
+      _spots = [spot, ..._spots];
+      notifyListeners();
+      return spot;
+    } on ApiException catch (e) {
+      final existing = e.data?['existing'];
+      if (e.code == 'duplicate_spot' && existing is Map<String, dynamic>) {
+        throw DuplicateSpot(Spot.fromJson(existing));
+      }
+      rethrow;
+    }
+  }
 }
