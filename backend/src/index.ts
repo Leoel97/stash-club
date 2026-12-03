@@ -190,6 +190,38 @@ route("GET", "/catalog", async (req) => {
   return new Response(JSON.stringify(catalog), { headers });
 });
 
+// ── Ultima versione dell'app (avviso di aggiornamento) ──
+// Legge l'ultima Release di GitHub e la tiene in cache 30 minuti nella rete
+// Cloudflare: le app chiedono a noi, non a GitHub (niente limiti di GitHub
+// e un solo servizio esterno contattato dal telefono).
+route("GET", "/app/latest", async (_req, env) => {
+  const repo = new URL(env.REPO_URL).pathname.replace(/^\/|\/$/g, ""); // "Leoel97/stash-club"
+  // In cache solo le risposte buone (30 min); gli errori quasi niente, così
+  // un 404 temporaneo (es. repo appena reso pubblico) non resta "incollato".
+  // `?sc=2` cambia la chiave di cache rispetto alla versione precedente.
+  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest?sc=2`, {
+    headers: { "user-agent": "stash-club-api", accept: "application/vnd.github+json" },
+    cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 1800, "404": 30, "500-599": 0 } },
+  }).catch(() => null);
+  // 404 = repository privato (o nessuna release pubblicata): GitHub non mostra le release senza login.
+  if (!res?.ok) throw new HttpError(503, "github_unreachable", { githubStatus: res?.status ?? 0 });
+  const r = (await res.json()) as {
+    tag_name: string; html_url: string; body?: string; published_at?: string;
+    assets?: { name: string; browser_download_url: string }[];
+  };
+  const apk = r.assets?.find((a) => a.name.toLowerCase().endsWith(".apk"));
+  return new Response(
+    JSON.stringify({
+      version: r.tag_name.replace(/^v/, ""),
+      pageUrl: r.html_url,
+      apkUrl: apk?.browser_download_url ?? r.html_url,
+      notes: (r.body ?? "").slice(0, 1500),
+      publishedAt: r.published_at ?? null,
+    }),
+    { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=1800" } },
+  );
+});
+
 route("GET", "/health", async () => json({ ok: true, service: "stash-club-api" }));
 
 // ── Accesso ──
@@ -394,7 +426,9 @@ route("POST", "/spots", async (req, env) => {
   const x = Number(form.get("x")), y = Number(form.get("y"));
   const text = String(form.get("text") ?? "").trim();
   const area = String(form.get("area") ?? "").trim().slice(0, 60) || null;
-  const lang = form.get("lang") === "it" ? "it" : "en";
+  // Lingua riconosciuta dall'app sul telefono (codice BCP-47: "en", "it", "nl", "zh-Latn"…).
+  const rawLang = String(form.get("lang") ?? "en");
+  const lang = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(rawLang) ? rawLang : "en";
   if (!CARD_RE.test(cardId)) throw new HttpError(400, "invalid_card");
   if (!(x >= 0 && x <= MAP_W && y >= 0 && y <= MAP_H)) throw new HttpError(400, "invalid_position");
   if (text.length < 3 || text.length > 280) throw new HttpError(400, "invalid_text");

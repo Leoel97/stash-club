@@ -4,6 +4,7 @@ import '../app/app_scope.dart';
 import '../app/theme.dart';
 import 'map/map_screen.dart';
 import 'profile/profile_screen.dart';
+import 'update_prompt.dart';
 import 'showcase/showcase_screen.dart';
 import 'widgets/glass_nav_bar.dart';
 
@@ -18,6 +19,15 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Dopo il primo frame: c'è una versione più nuova su GitHub?
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) checkForUpdates(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

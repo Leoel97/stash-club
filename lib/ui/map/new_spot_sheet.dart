@@ -115,11 +115,14 @@ class _NewSpotFormState extends State<_NewSpotForm> {
       _error = null;
     });
     try {
+      // Lingua reale del testo (riconosciuta sul telefono); se non è
+      // sicura si usa quella dell'app.
+      final lang = await scope.translator.detect(text, fallback: scope.lang.value.name);
       final spot = await scope.spots.create(
         cardId: _card!.id,
         pos: widget.pos,
         text: text,
-        lang: scope.lang.value.name,
+        lang: lang,
         area: StateMapPainter.regionAt(widget.pos),
         photos: _photos,
       );

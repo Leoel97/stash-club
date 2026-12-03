@@ -243,6 +243,7 @@ Legenda: 🔓 senza accesso · 🔐 serve il token di sessione
 | `GET /` | 🔓 | Home page del progetto (HTML) |
 | `GET /privacy` | 🔓 | Informativa privacy EN/IT (HTML) |
 | `GET /health` | 🔓 | Controllo che il servizio sia su |
+| `GET /app/latest` | 🔓 | Ultima release su GitHub (versione, link all'APK, note), in cache 30 minuti: serve all'avviso di aggiornamento |
 | `GET /catalog?v=N` | 🔓 | Catalogo carte; se `N` è già l'ultima versione risponde `{upToDate:true}` |
 | `POST /auth/google` `{idToken}` | 🔓 | Accesso: restituisce `{token, userId, isNew, profile}` |
 | `GET /me` | 🔐 | Il mio profilo |

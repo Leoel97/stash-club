@@ -13,7 +13,9 @@ import 'data/collection_store.dart';
 import 'data/collection_sync.dart';
 import 'data/friends.dart';
 import 'data/session.dart';
+import 'data/spot_translator.dart';
 import 'data/spots.dart';
+import 'data/update_checker.dart';
 import 'ui/map/state_map_painter.dart';
 import 'ui/shell.dart';
 
@@ -53,6 +55,8 @@ Future<void> main() async {
     sync: sync,
     friends: friends,
     spots: spots,
+    updates: UpdateChecker(session.api, prefs),
+    translator: SpotTranslator(),
     child: const StashClubApp(),
   ));
 }

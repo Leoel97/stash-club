@@ -6,7 +6,9 @@ import '../data/collection_store.dart';
 import '../data/collection_sync.dart';
 import '../data/friends.dart';
 import '../data/session.dart';
+import '../data/spot_translator.dart';
 import '../data/spots.dart';
+import '../data/update_checker.dart';
 import 'strings.dart';
 
 /// Rende disponibili a tutta l'app catalogo, collezione, lingua e account,
@@ -22,6 +24,8 @@ class AppScope extends InheritedWidget {
     required this.sync,
     required this.friends,
     required this.spots,
+    required this.updates,
+    required this.translator,
     required super.child,
   });
 
@@ -33,6 +37,8 @@ class AppScope extends InheritedWidget {
   final CollectionSync sync;
   final FriendsController friends;
   final SpotsController spots;
+  final UpdateChecker updates;
+  final SpotTranslator translator;
 
   static AppScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;

@@ -4,6 +4,7 @@ import '../../app/app_scope.dart';
 import '../../app/theme.dart';
 import '../../app/version.dart';
 import '../widgets/brand_mark.dart';
+import '../update_prompt.dart';
 import '../widgets/glass.dart';
 
 /// Pagina Info: logo, versione, avviso "app non ufficiale", privacy,
@@ -54,7 +55,15 @@ class AboutPage extends StatelessWidget {
               Center(child: Text('COLLECT · FLEX · STASH IN', style: T.eyebrow())),
               const SizedBox(height: 10),
               Center(child: Text('${m.version} $appVersion ($appBuild)', style: T.ui(12, color: SC.muted))),
-              const SizedBox(height: 28),
+              const SizedBox(height: 12),
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => checkForUpdates(context, manual: true),
+                  icon: const Icon(Icons.system_update_rounded, size: 18, color: SC.gold),
+                  label: Text(scope.lang.ux.updateCheck, style: T.ui(13, weight: 700, color: SC.gold)),
+                ),
+              ),
+              const SizedBox(height: 16),
               _Block(title: m.disclaimerTitle, text: m.disclaimer, icon: Icons.info_outline_rounded),
               const SizedBox(height: 10),
               _Block(title: m.privacyTitle, text: m.privacy, icon: Icons.lock_outline_rounded),

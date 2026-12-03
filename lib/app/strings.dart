@@ -26,6 +26,7 @@ class LangController extends ValueNotifier<AppLang> {
   M get m => value == AppLang.it ? M.it : M.en;
   P get p => value == AppLang.it ? P.it : P.en;
   SP get sp => value == AppLang.it ? SP.it : SP.en;
+  UX get ux => value == AppLang.it ? UX.it : UX.en;
 }
 
 /// Tutti i testi dell'interfaccia. I nomi di carte, serie e luoghi
@@ -548,5 +549,61 @@ class SP {
     loadError: 'Impossibile caricare gli spot. Riprova tra poco.',
     photoTooLarge: 'Questo screenshot è troppo grande. Scegline un altro.',
     yours: 'Tuo',
+  );
+}
+
+/// Testi di aggiornamenti e traduzione (blocco 0.5.0).
+class UX {
+  final String updateTitle, updateText, updateDownload, updateLater, updateCheck, updateLatest, updateError, updateHowTo;
+  final String translate, showOriginal, translating, translatedFrom, writtenIn, modelTitle, modelText, modelDownload, modelDownloading, translateError;
+
+  const UX({
+    required this.updateTitle, required this.updateText, required this.updateDownload, required this.updateLater,
+    required this.updateCheck, required this.updateLatest, required this.updateError, required this.updateHowTo,
+    required this.translate, required this.showOriginal, required this.translating, required this.translatedFrom, required this.writtenIn,
+    required this.modelTitle, required this.modelText, required this.modelDownload, required this.modelDownloading,
+    required this.translateError,
+  });
+
+  static const en = UX(
+    updateTitle: 'Update available',
+    updateText: 'Stash Club {v} is out. Download the new APK and install it over this one: your collection stays.',
+    updateDownload: 'Download',
+    updateLater: 'Later',
+    updateCheck: 'Check for updates',
+    updateLatest: 'You have the latest version',
+    updateError: 'Couldn’t check for updates. Try again later.',
+    updateHowTo: 'Open the downloaded file to install it.',
+    translate: 'Translate',
+    showOriginal: 'Show original',
+    translating: 'Translating…',
+    translatedFrom: 'Translated on your phone · original: {lang}',
+    writtenIn: 'Written in {lang}',
+    modelTitle: 'Offline translation',
+    modelText: 'To translate this spot on your phone, Stash Club needs to download once: {langs} (about 30 MB each). Use Wi-Fi if you can. No text ever leaves your phone.',
+    modelDownload: 'Download',
+    modelDownloading: 'Downloading language pack…',
+    translateError: 'Translation failed. Check your connection and try again.',
+  );
+
+  static const it = UX(
+    updateTitle: 'Aggiornamento disponibile',
+    updateText: 'È uscito Stash Club {v}. Scarica il nuovo APK e installalo sopra questo: la collezione resta.',
+    updateDownload: 'Scarica',
+    updateLater: 'Più tardi',
+    updateCheck: 'Controlla aggiornamenti',
+    updateLatest: 'Hai già l’ultima versione',
+    updateError: 'Impossibile controllare gli aggiornamenti. Riprova più tardi.',
+    updateHowTo: 'Apri il file scaricato per installarlo.',
+    translate: 'Traduci',
+    showOriginal: 'Mostra originale',
+    translating: 'Traduzione…',
+    translatedFrom: 'Tradotto sul telefono · originale: {lang}',
+    writtenIn: 'Scritto in {lang}',
+    modelTitle: 'Traduzione offline',
+    modelText: 'Per tradurre questo spot sul telefono, Stash Club deve scaricare una volta: {langs} (circa 30 MB ciascuno). Usa il Wi-Fi se puoi. Nessun testo esce dal tuo telefono.',
+    modelDownload: 'Scarica',
+    modelDownloading: 'Download del pacchetto lingua…',
+    translateError: 'Traduzione non riuscita. Controlla la connessione e riprova.',
   );
 }

@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 
 import '../../app/app_scope.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
+import '../../data/spot_translator.dart';
 import '../../data/spots.dart';
 import '../profile/profile_screen.dart' show errorText;
 import '../widgets/collectible_card.dart';
@@ -844,7 +846,6 @@ class _SpotSheet extends StatelessWidget {
     final done = spot.foundByMe;
     // Testo originale; se è scritto nell'altra lingua lo indichiamo
     // (la traduzione automatica sul telefono arriverà in un blocco successivo).
-    final otherLang = spot.lang != lang.name;
     final who = mine ? sp.yours : '@${spot.author ?? '—'}';
     final details = [
       set.name,
@@ -926,17 +927,8 @@ class _SpotSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(spot.text, style: T.ui(13.5, color: Colors.white, height: 1.5)),
-          if (otherLang) ...[
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                const Icon(Icons.translate_rounded, size: 13, color: SC.gold),
-                const SizedBox(width: 6),
-                Text(spot.lang == 'it' ? sp.writtenInIt : sp.writtenInEn, style: T.ui(11, color: Colors.white70)),
-              ],
-            ),
-          ],
+          // Testo dello spot; se è nell'altra lingua si può tradurre sul telefono.
+          _SpotText(key: ValueKey('${spot.id}-${lang.name}'), spot: spot, lang: lang, sp: sp),
           if (spot.photoIds.isNotEmpty) ...[
             const SizedBox(height: 12),
             Row(
@@ -1180,6 +1172,136 @@ class _MapLabelView extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Testo dello spot con traduzione offline (ML Kit) quando è scritto
+/// nell'altra lingua. La prima volta chiede di scaricare il pacchetto lingua.
+class _SpotText extends StatefulWidget {
+  const _SpotText({super.key, required this.spot, required this.lang, required this.sp});
+  final Spot spot;
+  final AppLang lang;
+  final SP sp;
+
+  @override
+  State<_SpotText> createState() => _SpotTextState();
+}
+
+enum _Tr { original, working, translated }
+
+class _SpotTextState extends State<_SpotText> {
+  _Tr _state = _Tr.original;
+  String? _translated;
+  String? _status;
+
+  String get _from => widget.spot.lang;
+  String get _to => widget.lang.name;
+
+  @override
+  void initState() {
+    super.initState();
+    // Se l'abbiamo già tradotto in questa sessione, lo mostriamo subito.
+    final hit = AppScope.read(context).translator.cached(widget.spot.id, _to);
+    if (hit != null) {
+      _translated = hit;
+      _state = _Tr.translated;
+    }
+  }
+
+  Future<void> _translate() async {
+    final scope = AppScope.read(context);
+    final ux = scope.lang.ux;
+    final tr = scope.translator;
+    final it = scope.lang.value == AppLang.it;
+    if (_translated != null) {
+      setState(() => _state = _Tr.translated);
+      return;
+    }
+    try {
+      final missing = await tr.missingModels(_from, _to);
+      if (missing.isNotEmpty) {
+        if (!mounted) return;
+        final names = missing.map((c) => languageName(c, italian: it)).join(', ');
+        final ok = await confirmSc(context,
+            title: ux.modelTitle,
+            text: ux.modelText.replaceAll('{langs}', names),
+            confirm: ux.modelDownload,
+            cancel: scope.lang.p.cancel);
+        if (!ok || !mounted) return;
+        setState(() {
+          _state = _Tr.working;
+          _status = ux.modelDownloading;
+        });
+        if (!await tr.download(missing)) throw Exception('download');
+      }
+      if (!mounted) return;
+      setState(() {
+        _state = _Tr.working;
+        _status = ux.translating;
+      });
+      final out = await tr.translate(spotId: widget.spot.id, text: widget.spot.text, from: _from, to: _to);
+      if (!mounted) return;
+      setState(() {
+        _translated = out;
+        _state = _Tr.translated;
+      });
+    } catch (e, st) {
+      if (kDebugMode) debugPrint('[StashClub] traduzione fallita ($_from → $_to): $e\n$st');
+      if (!mounted) return;
+      setState(() => _state = _Tr.original);
+      toastSc(context, ux.translateError);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ux = AppScope.of(context).lang.ux;
+    final it = widget.lang == AppLang.it;
+    final other = SpotTranslator.base(_from) != SpotTranslator.base(_to);
+    final canTranslate = SpotTranslator.canTranslate(_from, _to);
+    final langName = languageName(_from, italian: it);
+    final showing = _state == _Tr.translated && _translated != null ? _translated! : widget.spot.text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: Text(showing, key: ValueKey(showing), style: T.ui(13.5, color: Colors.white, height: 1.5)),
+        ),
+        if (other) ...[
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Icon(Icons.translate_rounded, size: 13, color: SC.gold),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  switch (_state) {
+                    _Tr.translated => ux.translatedFrom.replaceAll('{lang}', langName),
+                    _Tr.working => _status ?? ux.translating,
+                    _Tr.original => ux.writtenIn.replaceAll('{lang}', langName),
+                  },
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: T.ui(11, color: Colors.white70),
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (_state == _Tr.working)
+                const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: SC.gold))
+              else if (canTranslate)
+                GestureDetector(
+                  onTap: _state == _Tr.translated ? () => setState(() => _state = _Tr.original) : _translate,
+                  child: Text(
+                    _state == _Tr.translated ? ux.showOriginal : ux.translate,
+                    style: T.ui(11.5, weight: 700, color: SC.gold),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
