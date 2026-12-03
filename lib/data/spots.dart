@@ -147,6 +147,21 @@ class SpotsController extends ChangeNotifier {
     }
   }
 
+  /// Spot di un amico. La lista generale ha un limite di 2000 spot:
+  /// qui si aggiungono quelli dell'amico che non c'erano.
+  /// Restituisce gli spot dell'amico.
+  Future<List<Spot>> loadFriend(String userId) async {
+    final res = await _session.api.get('/friends/$userId/spots');
+    final theirs = (res['spots'] as List).map((e) => Spot.fromJson(e as Map<String, dynamic>)).toList();
+    final known = {for (final s in _spots) s.id};
+    final extra = theirs.where((s) => !known.contains(s.id)).toList();
+    if (extra.isNotEmpty) {
+      _spots = [..._spots, ...extra];
+      notifyListeners();
+    }
+    return theirs;
+  }
+
   void _replace(Spot s) {
     _spots = [for (final x in _spots) x.id == s.id ? s : x];
     notifyListeners();

@@ -38,16 +38,34 @@ class FriendsController extends ChangeNotifier {
   final Session _session;
   List<Friend> _items = const [];
   bool loading = false;
+  bool loadedOnce = false;
+
+  /// Amico di cui mostrare gli spot sulla mappa (scelto dal Profilo).
+  /// La Shell passa alla scheda Mappa, la mappa filtra e inquadra i suoi spot.
+  final mapFocus = ValueNotifier<Friend?>(null);
   ApiException? error;
 
   List<Friend> get accepted => _items.where((f) => f.accepted).toList();
   List<Friend> get incoming => _items.where((f) => !f.accepted && f.incoming).toList();
   List<Friend> get outgoing => _items.where((f) => !f.accepted && !f.incoming).toList();
+  /// true se [username] è un amico (amicizia accettata).
+  bool isFriend(String? username) =>
+      username != null && _items.any((f) => f.accepted && f.username.toLowerCase() == username.toLowerCase());
+
+  void showOnMap(Friend f) {
+    // Prima a null: così anche toccando di nuovo lo stesso amico la mappa
+    // si riapre e lo inquadra.
+    mapFocus.value = null;
+    mapFocus.value = f;
+  }
+
   bool isKnown(String username) => _items.any((f) => f.username.toLowerCase() == username.toLowerCase());
 
   void _onSession() {
-    if (!_session.signedIn && _items.isNotEmpty) {
+    if (!_session.signedIn && (_items.isNotEmpty || loadedOnce)) {
       _items = const [];
+      loadedOnce = false;
+      mapFocus.value = null;
       notifyListeners();
     }
   }
@@ -60,6 +78,10 @@ class FriendsController extends ChangeNotifier {
     try {
       final res = await _session.api.get('/friends');
       _items = (res['friends'] as List).map((e) => Friend.fromJson(e as Map<String, dynamic>)).toList();
+      loadedOnce = true;
+      // Se l'amico mostrato sulla mappa è stato rimosso, si torna a tutti.
+      final focus = mapFocus.value;
+      if (focus != null && !isFriend(focus.username)) mapFocus.value = null;
     } on ApiException catch (e) {
       error = e;
     } finally {

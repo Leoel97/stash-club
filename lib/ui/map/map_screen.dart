@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../app/app_scope.dart';
 import '../../app/strings.dart';
 import '../../app/theme.dart';
+import '../../data/friends.dart';
 import '../../data/models.dart';
 import '../../data/spot_translator.dart';
 import '../../data/spots.dart';
@@ -18,7 +19,7 @@ import '../widgets/top_row.dart';
 import 'new_spot_sheet.dart';
 import 'state_map_painter.dart';
 
-enum MapFilter { everything, missing, gold, verified }
+enum MapFilter { everything, missing, gold, verified, friends }
 
 /// La Mappa: mappa disegnata da noi, navigabile con le dita (un dito per
 /// spostarsi, due per lo zoom), spot della community, scheda di dettaglio
@@ -74,9 +75,15 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     });
   }
 
+  FriendsController? _friends;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_friends == null) {
+      _friends = AppScope.read(context).friends;
+      _friends!.mapFocus.addListener(_onFocusFriend);
+    }
     if (widget.active) _loadSpots();
   }
 
@@ -89,12 +96,72 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
   /// Dopo il frame: caricare notifica i listener, non si può durante la build.
   void _loadSpots({bool force = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) AppScope.of(context).spots.load(force: force);
+      if (!mounted) return;
+      final scope = AppScope.read(context);
+      scope.spots.load(force: force);
+      // Serve la lista amici per riconoscere i loro spot sulla mappa.
+      if (scope.session.signedIn && !scope.friends.loadedOnce) scope.friends.load();
     });
   }
 
+  /// Dal Profilo è stato scelto "Vedi gli spot sulla mappa" di un amico:
+  /// si caricano i suoi spot e si inquadrano tutti.
+  Future<void> _onFocusFriend() async {
+    final f = _friends?.mapFocus.value;
+    if (f == null || !mounted) {
+      if (mounted) setState(() {});
+      return;
+    }
+    final scope = AppScope.read(context);
+    setState(() {
+      _selected = null;
+      _filter = MapFilter.everything;
+      _search.clear();
+    });
+    if (_placing) _stopPlacing();
+    List<Spot> theirs;
+    try {
+      theirs = await scope.spots.loadFriend(f.userId);
+    } catch (e) {
+      if (mounted) toastSc(context, errorText(e, scope.lang.p));
+      return;
+    }
+    if (!mounted || _friends?.mapFocus.value?.userId != f.userId) return;
+    if (theirs.isEmpty) {
+      toastSc(context, scope.lang.so.friendNoSpots.replaceAll('{name}', f.username));
+      return;
+    }
+    // Aspetta che la Shell abbia mostrato la mappa (serve la misura dello schermo).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _viewport != Size.zero) _frame(theirs.map((x) => x.pos).toList(), _viewport);
+    });
+  }
+
+  /// Inquadra un gruppo di punti (coordinate base della mappa).
+  void _frame(List<Offset> pts, Size viewport) {
+    var minX = double.infinity, minY = double.infinity, maxX = -double.infinity, maxY = -double.infinity;
+    for (final p0 in pts) {
+      final p = _offset + p0 * _k;
+      minX = math.min(minX, p.dx);
+      minY = math.min(minY, p.dy);
+      maxX = math.max(maxX, p.dx);
+      maxY = math.max(maxY, p.dy);
+    }
+    final w = maxX - minX, h = maxY - minY;
+    // Margini: in alto ci sono ricerca e filtri, in basso la barra di navigazione.
+    final fitW = (viewport.width * .7) / math.max(w, 1);
+    final fitH = (viewport.height * .45) / math.max(h, 1);
+    final s = math.min(math.min(fitW, fitH), _minScale * 5).clamp(_minScale, _maxScale);
+    final cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    final c = _clampXY(s, viewport.width / 2 - cx * s, viewport.height * .55 - cy * s, viewport);
+    _animateTo(s, c.dx, c.dy);
+  }
+
+  void _clearFocus() => _friends?.mapFocus.value = null;
+
   @override
   void dispose() {
+    _friends?.mapFocus.removeListener(_onFocusFriend);
     _tc.dispose();
     _anim.dispose();
     _search.dispose();
@@ -219,7 +286,12 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     final scope = AppScope.of(context);
     final store = scope.collection;
     final q = _search.text.trim().toLowerCase();
+    final focus = scope.friends.mapFocus.value?.username.toLowerCase();
     return scope.spots.spots.where((sp) {
+      if (focus != null) {
+        // Solo gli spot dell'amico scelto (la ricerca resta attiva).
+        if (sp.author?.toLowerCase() != focus) return false;
+      }
       final card = lookup.card(sp.cardId);
       final mine = store.owns(sp.cardId) || sp.foundByMe;
       if (q.isNotEmpty &&
@@ -227,9 +299,12 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
           !(sp.area?.toLowerCase().contains(q) ?? false)) {
         return false;
       }
+      if (focus != null) return true;
       switch (_filter) {
         case MapFilter.everything:
           return true;
+        case MapFilter.friends:
+          return scope.friends.isFriend(sp.author);
         case MapFilter.missing:
           return !mine;
         case MapFilter.gold:
@@ -287,9 +362,12 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
     final lookup = CardLookup(scope);
     final pad = MediaQuery.paddingOf(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([scope.lang, scope.collection, scope.spots, scope.session]),
+      listenable: Listenable.merge([scope.lang, scope.collection, scope.spots, scope.session, scope.friends, scope.friends.mapFocus]),
       builder: (context, _) {
         final s = scope.lang.s;
+        final so = scope.lang.so;
+        final focus = scope.friends.mapFocus.value;
+        final hasFriends = scope.session.signedIn && scope.friends.accepted.isNotEmpty;
         final m = scope.lang.m;
         final sp = scope.lang.sp;
         final spots = _visibleSpots(lookup);
@@ -352,6 +430,7 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                                 controller: _tc,
                                 child: _SpotPin(
                                   card: lookup.card(spot.cardId),
+                                  friend: scope.friends.isFriend(spot.author) ? spot.author : null,
                                   owned: scope.collection.owns(spot.cardId) || spot.foundByMe,
                                   selected: spot.id == _selected,
                                   onTap: () {
@@ -422,20 +501,38 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                         clipBehavior: Clip.none,
                         child: Row(
                           children: [
-                            for (final f in MapFilter.values)
+                            // Amico scelto dal Profilo: chip attivo, la ✕ torna a tutti.
+                            if (focus != null)
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: _FilterChip(
-                                  label: switch (f) {
-                                    MapFilter.everything => m.everything,
-                                    MapFilter.missing => m.missingForMe,
-                                    MapFilter.gold => s.gold,
-                                    MapFilter.verified => m.verifiedFilter,
-                                  },
-                                  active: _filter == f,
-                                  onTap: () => setState(() => _filter = f),
+                                  label: '@${focus.username}',
+                                  active: true,
+                                  friend: true,
+                                  closeLabel: so.showEveryone,
+                                  onTap: _clearFocus,
                                 ),
                               ),
+                            for (final f in MapFilter.values)
+                              if (f != MapFilter.friends || hasFriends)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: _FilterChip(
+                                    label: switch (f) {
+                                      MapFilter.everything => m.everything,
+                                      MapFilter.missing => m.missingForMe,
+                                      MapFilter.gold => s.gold,
+                                      MapFilter.verified => m.verifiedFilter,
+                                      MapFilter.friends => so.friendsFilter,
+                                    },
+                                    active: focus == null && _filter == f,
+                                    friend: f == MapFilter.friends,
+                                    onTap: () {
+                                      if (focus != null) _clearFocus();
+                                      setState(() => _filter = f);
+                                    },
+                                  ),
+                                ),
                           ],
                         ),
                       ),
@@ -550,6 +647,8 @@ class _MapScreenState extends State<MapScreen> with SingleTickerProviderStateMix
                           m: m,
                           sp: sp,
                           mine: scope.spots.isMine(selected),
+                          friend: scope.friends.isFriend(selected.author),
+                          friendTag: so.friendTag,
                           onClose: () => setState(() => _selected = null),
                           onFound: () async {
                             if (!scope.session.signedIn) {
@@ -707,8 +806,11 @@ class _PinAnchor extends StatelessWidget {
 }
 
 class _SpotPin extends StatefulWidget {
-  const _SpotPin({required this.card, required this.owned, required this.selected, required this.onTap});
+  const _SpotPin({required this.card, required this.owned, required this.selected, required this.onTap, this.friend});
   final CardEntry? card;
+
+  /// Username dell'amico che l'ha segnalato (null se non è di un amico).
+  final String? friend;
   final bool owned;
   final bool selected;
   final VoidCallback onTap;
@@ -803,6 +905,25 @@ class _SpotPinState extends State<_SpotPin> with SingleTickerProviderStateMixin 
                     ),
                   ),
                 ),
+                // Spot di un amico: bollino con l'iniziale.
+                if (widget.friend != null && widget.friend!.isNotEmpty)
+                  Positioned(
+                    right: -7,
+                    top: -7,
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: SC.friendGradient,
+                        border: Border.all(color: const Color(0xFF0E1A19), width: 1.5),
+                        boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 6, offset: Offset(0, 2))],
+                      ),
+                      child: Text(widget.friend!.substring(0, 1).toUpperCase(),
+                          style: T.ui(9.5, weight: 800, color: const Color(0xFF07211E), height: 1)),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -822,6 +943,8 @@ class _SpotSheet extends StatelessWidget {
     required this.m,
     required this.sp,
     required this.mine,
+    required this.friend,
+    required this.friendTag,
     required this.onClose,
     required this.onFound,
     required this.onShare,
@@ -837,6 +960,8 @@ class _SpotSheet extends StatelessWidget {
   final M m;
   final SP sp;
   final bool mine;
+  final bool friend;
+  final String friendTag;
   final VoidCallback onClose, onFound, onShare, onReport, onDelete;
 
   @override
@@ -846,7 +971,7 @@ class _SpotSheet extends StatelessWidget {
     final done = spot.foundByMe;
     // Testo originale; se è scritto nell'altra lingua lo indichiamo
     // (la traduzione automatica sul telefono arriverà in un blocco successivo).
-    final who = mine ? sp.yours : '@${spot.author ?? '—'}';
+    final who = mine ? sp.yours : '@${spot.author ?? '—'}${friend ? ' · $friendTag' : ''}';
     final details = [
       set.name,
       card == null ? s.colourUnknown : s.colours[card!.colour]!,
@@ -949,7 +1074,7 @@ class _SpotSheet extends StatelessWidget {
                   '$who · ${spot.ago(it: it)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: T.ui(11, weight: 600, color: mine ? SC.gold : Colors.white70),
+                  style: T.ui(11, weight: 600, color: mine ? SC.gold : (friend ? SC.friend : Colors.white70)),
                 ),
               ),
               const Spacer(),
@@ -1094,30 +1219,55 @@ class _RoundBtn extends StatelessWidget {
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.active, required this.onTap});
+  const _FilterChip({required this.label, required this.active, required this.onTap, this.friend = false, this.closeLabel});
   final String label;
   final bool active;
   final VoidCallback onTap;
 
+  /// Chip degli amici: colore verde acqua invece del bordeaux.
+  final bool friend;
+
+  /// Se presente il chip mostra una ✕ (e questo è il testo per l'accessibilità).
+  final String? closeLabel;
+
   @override
   Widget build(BuildContext context) {
+    final activeText = friend ? const Color(0xFF07211E) : SC.white;
     return Semantics(
       button: true,
       selected: active,
+      label: closeLabel,
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.only(left: 14, right: closeLabel == null ? 14 : 8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            gradient: active ? SC.bordeauxGradient : null,
+            gradient: active ? (friend ? SC.friendGradient : SC.bordeauxGradient) : null,
             color: active ? null : const Color(0xE0161011),
-            border: Border.all(color: active ? SC.gold.withValues(alpha: .6) : Colors.white.withValues(alpha: .12)),
+            border: Border.all(
+              color: active
+                  ? (friend ? SC.friend.withValues(alpha: .8) : SC.gold.withValues(alpha: .6))
+                  : (friend ? SC.friend.withValues(alpha: .35) : Colors.white.withValues(alpha: .12)),
+            ),
           ),
-          child: Text(label, style: T.ui(12, weight: 700, color: active ? SC.white : const Color(0xFFE2DAD5))),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (friend && closeLabel == null) ...[
+                Icon(Icons.group_rounded, size: 15, color: active ? activeText : SC.friend),
+                const SizedBox(width: 6),
+              ],
+              Text(label, style: T.ui(12, weight: 700, color: active ? activeText : const Color(0xFFE2DAD5))),
+              if (closeLabel != null) ...[
+                const SizedBox(width: 6),
+                Icon(Icons.close_rounded, size: 16, color: active ? activeText : SC.white),
+              ],
+            ],
+          ),
         ),
       ),
     );

@@ -12,6 +12,8 @@ import 'data/api_client.dart';
 import 'data/collection_store.dart';
 import 'data/collection_sync.dart';
 import 'data/friends.dart';
+import 'data/medals.dart';
+import 'data/trophies.dart';
 import 'data/session.dart';
 import 'data/spot_translator.dart';
 import 'data/spots.dart';
@@ -57,6 +59,8 @@ Future<void> main() async {
     spots: spots,
     updates: UpdateChecker(session.api, prefs),
     translator: SpotTranslator(),
+    medals: MedalsController(catalog, collection, session, prefs),
+    trophies: TrophiesController(session, prefs),
     child: const StashClubApp(),
   ));
 }

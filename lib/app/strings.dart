@@ -27,6 +27,9 @@ class LangController extends ValueNotifier<AppLang> {
   P get p => value == AppLang.it ? P.it : P.en;
   SP get sp => value == AppLang.it ? SP.it : SP.en;
   UX get ux => value == AppLang.it ? UX.it : UX.en;
+  SO get so => value == AppLang.it ? SO.it : SO.en;
+  MD get md => value == AppLang.it ? MD.it : MD.en;
+  TR get tr => value == AppLang.it ? TR.it : TR.en;
 }
 
 /// Tutti i testi dell'interfaccia. I nomi di carte, serie e luoghi
@@ -605,5 +608,182 @@ class UX {
     modelDownload: 'Scarica',
     modelDownloading: 'Download del pacchetto lingua…',
     translateError: 'Traduzione non riuscita. Controlla la connessione e riprova.',
+  );
+}
+
+/// Testi degli spot degli amici sulla mappa (blocco 0.6.0).
+class SO {
+  final String friendsFilter, friendTag, showOnMap, friendNoSpots, showEveryone;
+
+  const SO({
+    required this.friendsFilter, required this.friendTag, required this.showOnMap,
+    required this.friendNoSpots, required this.showEveryone,
+  });
+
+  static const en = SO(
+    friendsFilter: 'Friends',
+    friendTag: 'friend',
+    showOnMap: 'Show spots on the map',
+    friendNoSpots: '{name} hasn’t shared any spots yet.',
+    showEveryone: 'Show everyone',
+  );
+
+  static const it = SO(
+    friendsFilter: 'Amici',
+    friendTag: 'amico',
+    showOnMap: 'Vedi gli spot sulla mappa',
+    friendNoSpots: '{name} non ha ancora segnalato spot.',
+    showEveryone: 'Mostra tutti',
+  );
+}
+
+/// Testi delle medaglie (blocco 0.6.0). [names], [shorts] e [rules] sono
+/// per id della medaglia; nei testi {all} = soglia massima.
+class MD {
+  final String title, seeAll, unlocked, levelUp, great, next, maxed, signInHint, autoHint, levels, locked;
+  final String groupCollection, groupCommunity, groupSpecial;
+  final Map<String, String> tiers, names, shorts, rules;
+
+  const MD({
+    required this.title, required this.seeAll, required this.unlocked, required this.levelUp, required this.great,
+    required this.next, required this.maxed, required this.signInHint, required this.autoHint, required this.levels,
+    required this.locked, required this.groupCollection, required this.groupCommunity, required this.groupSpecial,
+    required this.tiers, required this.names, required this.shorts, required this.rules,
+  });
+
+  static const en = MD(
+    title: 'Medals',
+    seeAll: 'See all',
+    unlocked: 'Medal unlocked!',
+    levelUp: 'Medal upgraded!',
+    great: 'Awesome',
+    next: 'Next level: {n}',
+    maxed: 'Top level reached',
+    signInHint: 'Sign in to unlock the community medals.',
+    autoHint: 'Medals unlock by themselves as you use Stash Club. Tilt your phone to make them shine.',
+    levels: 'Levels',
+    locked: 'Locked',
+    groupCollection: 'Collection',
+    groupCommunity: 'Community',
+    groupSpecial: 'Special',
+    tiers: {'bronze': 'Bronze', 'silver': 'Silver', 'gold': 'Gold', 'plat': 'Platinum'},
+    names: {
+      'first': 'First Loot', 'collector': 'Collector', 'set': 'Full Set', 'goldrush': 'Gold Fever',
+      'rainbow': 'Rainbow', 'city': 'Keys to the City', 'mapper': 'Cartographer', 'hawk': 'Hawk Eye',
+      'witness': 'Witness', 'crew': 'Crew', 'founder': 'Founder', 'legend': 'Legend',
+    },
+    shorts: {
+      'first': 'Your first card', 'collector': 'Cards found', 'set': 'Sets completed', 'goldrush': 'Gold cards found',
+      'rainbow': 'One card of every colour', 'city': 'Cities completed', 'mapper': 'Spots shared',
+      'hawk': 'Your verified spots', 'witness': 'Spots confirmed', 'crew': 'Friends', 'founder': 'Joined during the beta',
+      'legend': 'Every medal maxed out',
+    },
+    rules: {
+      'first': 'Mark your first card as found in the showcase.',
+      'collector': 'Find more and more cards from the catalogue. The medal changes metal at every level.',
+      'set': 'Complete every card of a set.',
+      'goldrush': 'Find the gold-framed cards, the rarest ones.',
+      'rainbow': 'Own at least one card of every frame colour.',
+      'city': 'Complete every set of Vice City, Liberty City or Los Santos.',
+      'mapper': 'Share spots on the map to help others find the cards.',
+      'hawk': 'A spot is verified when at least 3 other players confirm "I found it here".',
+      'witness': 'Confirm other players\u2019 spots when you find the card where they say.',
+      'crew': 'Add friends from your Profile.',
+      'founder': 'You created your account while Stash Club was still in beta. It can\u2019t be earned later.',
+      'legend': 'Bring every other medal to its top level.',
+    },
+  );
+
+  static const it = MD(
+    title: 'Medaglie',
+    seeAll: 'Vedi tutte',
+    unlocked: 'Medaglia sbloccata!',
+    levelUp: 'Medaglia potenziata!',
+    great: 'Fantastico',
+    next: 'Prossimo livello: {n}',
+    maxed: 'Livello massimo raggiunto',
+    signInHint: 'Accedi per sbloccare le medaglie della community.',
+    autoHint: 'Le medaglie si sbloccano da sole mentre usi Stash Club. Inclina il telefono per farle brillare.',
+    levels: 'Livelli',
+    locked: 'Bloccata',
+    groupCollection: 'Collezione',
+    groupCommunity: 'Community',
+    groupSpecial: 'Speciali',
+    tiers: {'bronze': 'Bronzo', 'silver': 'Argento', 'gold': 'Oro', 'plat': 'Platino'},
+    names: {
+      'first': 'Primo bottino', 'collector': 'Collezionista', 'set': 'Serie completa', 'goldrush': 'Febbre dell\u2019oro',
+      'rainbow': 'Arcobaleno', 'city': 'Chiavi della città', 'mapper': 'Cartografo', 'hawk': 'Occhio di falco',
+      'witness': 'Testimone', 'crew': 'Crew', 'founder': 'Fondatore', 'legend': 'Leggenda',
+    },
+    shorts: {
+      'first': 'La tua prima carta', 'collector': 'Carte trovate', 'set': 'Serie completate', 'goldrush': 'Carte oro trovate',
+      'rainbow': 'Una carta per ogni colore', 'city': 'Città completate', 'mapper': 'Spot pubblicati',
+      'hawk': 'Tuoi spot verificati', 'witness': 'Spot confermati', 'crew': 'Amici', 'founder': 'Iscritto durante la beta',
+      'legend': 'Tutte le medaglie al massimo',
+    },
+    rules: {
+      'first': 'Segna la tua prima carta come trovata nella vetrina.',
+      'collector': 'Trova sempre più carte del catalogo. La medaglia cambia metallo a ogni livello.',
+      'set': 'Completa tutte le carte di una serie.',
+      'goldrush': 'Trova le carte con cornice oro, le più rare.',
+      'rainbow': 'Possiedi almeno una carta di ogni colore di cornice.',
+      'city': 'Completa tutte le serie di Vice City, Liberty City o Los Santos.',
+      'mapper': 'Pubblica spot sulla mappa per aiutare gli altri a trovare le carte.',
+      'hawk': 'Uno spot è verificato quando almeno 3 altri giocatori confermano \u201cL\u2019ho trovata qui\u201d.',
+      'witness': 'Conferma gli spot degli altri quando trovi la carta nel punto indicato.',
+      'crew': 'Aggiungi amici dal Profilo.',
+      'founder': 'Hai creato l\u2019account quando Stash Club era ancora in beta. Non si potrà più ottenere.',
+      'legend': 'Porta tutte le altre medaglie al loro livello più alto.',
+    },
+  );
+}
+
+/// Testi dei trofei di sistema (blocco 0.6.0).
+class TR {
+  final String title, subtitle, all, todo, done, showSpoilers, secretName, secretText, platinumAuto, platinumGot;
+  final String goal, gamerscore, open, localOnly;
+  final Map<String, String> grades;
+
+  const TR({
+    required this.title, required this.subtitle, required this.all, required this.todo, required this.done,
+    required this.showSpoilers, required this.secretName, required this.secretText, required this.platinumAuto,
+    required this.platinumGot, required this.goal, required this.gamerscore, required this.open, required this.localOnly,
+    required this.grades,
+  });
+
+  static const en = TR(
+    title: 'Trophies',
+    subtitle: 'Tick the PlayStation trophies and Xbox achievements you’ve earned in the game.',
+    all: 'All',
+    todo: 'To do',
+    done: 'Earned',
+    showSpoilers: 'Show hidden ones (story spoilers)',
+    secretName: 'Hidden trophy',
+    secretText: 'Story spoiler. Tap to reveal it.',
+    platinumAuto: 'Ticks itself when you have all the others.',
+    platinumGot: 'Platinum! Vice Got a Price!',
+    goal: 'Goal: {n}',
+    gamerscore: 'Gamerscore',
+    open: 'Open trophies',
+    localOnly: 'Saved on this phone. Sign in to sync them.',
+    grades: {'plat': 'Platinum', 'gold': 'Gold', 'silver': 'Silver', 'bronze': 'Bronze'},
+  );
+
+  static const it = TR(
+    title: 'Trofei',
+    subtitle: 'Spunta i trofei PlayStation e gli achievement Xbox che hai ottenuto nel gioco.',
+    all: 'Tutti',
+    todo: 'Da fare',
+    done: 'Ottenuti',
+    showSpoilers: 'Mostra i nascosti (spoiler della storia)',
+    secretName: 'Trofeo nascosto',
+    secretText: 'Spoiler della storia. Tocca per mostrarlo.',
+    platinumAuto: 'Si spunta da solo quando hai tutti gli altri.',
+    platinumGot: 'Platino! Vice Got a Price!',
+    goal: 'Obiettivo: {n}',
+    gamerscore: 'Gamerscore',
+    open: 'Apri i trofei',
+    localOnly: 'Salvati su questo telefono. Accedi per sincronizzarli.',
+    grades: {'plat': 'Platino', 'gold': 'Oro', 'silver': 'Argento', 'bronze': 'Bronzo'},
   );
 }

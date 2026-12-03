@@ -251,6 +251,7 @@ Legenda: 🔓 senza accesso · 🔐 serve il token di sessione
 | `DELETE /me` | 🔐 | Cancella l'account e **tutti** i dati collegati (richiesto da GDPR/Play Store) |
 | `GET` / `PUT /me/collection` `{owned:[], spares:{}}` | 🔐 | Collezione completa (il PUT sostituisce tutto in un colpo solo) |
 | `GET` / `PUT /me/trophies` `{trophies:[]}` | 🔐 | Trofei spuntati a mano |
+| `GET /me/stats` | 🔐 | Numeri per le medaglie: spot pubblicati, spot verificati (≥3 conferme di altri), conferme date agli altri, amici, `founder` |
 | `GET /users/search?q=` | 🔐 | Cerca username che iniziano con `q` (min 2 caratteri) |
 | `GET /users/:username` | 🔐 | Profilo pubblico con numero di carte e trofei |
 | `GET /friends` | 🔐 | Amici e richieste (`direction`: `in` ricevute, `out` inviate) |

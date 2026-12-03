@@ -248,6 +248,34 @@ route("GET", "/me", async (req, env) => {
   return json({ userId: uid, profile: await profileOf(env, uid) });
 });
 
+// Medaglie "Fondatore": account creati prima di questa data (secondi Unix).
+// null finché non esce la 1.0.0: fino ad allora ogni account è fondatore.
+const FOUNDER_UNTIL: number | null = null;
+
+// Numeri per le medaglie della community (blocco 0.6.0).
+// Le conferme ai propri spot non contano, né per "Testimone" né per "Verificato".
+route("GET", "/me/stats", async (req, env) => {
+  const uid = await requireUser(req, env);
+  const r = await env.DB.prepare(
+    `SELECT
+       (SELECT COUNT(*) FROM spots WHERE user_id = ?1 AND hidden = 0) AS spots,
+       (SELECT COUNT(*) FROM spots s WHERE s.user_id = ?1 AND s.hidden = 0 AND
+          (SELECT COUNT(*) FROM spot_confirmations c WHERE c.spot_id = s.id AND c.user_id <> s.user_id) >= 3) AS verifiedSpots,
+       (SELECT COUNT(*) FROM spot_confirmations c JOIN spots s ON s.id = c.spot_id
+          WHERE c.user_id = ?1 AND s.user_id <> ?1) AS confirmations,
+       (SELECT COUNT(*) FROM friendships WHERE (user_id = ?1 OR friend_id = ?1) AND status = 'accepted') AS friends,
+       (SELECT created_at FROM users WHERE id = ?1) AS createdAt`,
+  ).bind(uid).first<{ spots: number; verifiedSpots: number; confirmations: number; friends: number; createdAt: number }>();
+  const createdAt = r?.createdAt ?? now();
+  return json({
+    spots: r?.spots ?? 0,
+    verifiedSpots: r?.verifiedSpots ?? 0,
+    confirmations: r?.confirmations ?? 0,
+    friends: r?.friends ?? 0,
+    founder: FOUNDER_UNTIL === null || createdAt < FOUNDER_UNTIL,
+  });
+});
+
 route("PUT", "/me/profile", async (req, env) => {
   const uid = await requireUser(req, env);
   const b = await body<{ username?: string; platform?: string | null; gamertag?: string | null }>(req);

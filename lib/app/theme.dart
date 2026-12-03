@@ -30,6 +30,14 @@ class SC {
     end: Alignment.bottomRight,
     colors: [bordeauxLight, bordeauxDark],
   );
+
+  /// Colore degli amici sulla mappa (verde acqua: si distingue da oro e bordeaux).
+  static const friend = Color(0xFF5ED3C4);
+  static const friendGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF8BEADF), Color(0xFF34A99B)],
+  );
 }
 
 /// Helper per i font. I font variabili (Inter, JetBrains Mono) ricevono

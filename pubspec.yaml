@@ -1,7 +1,7 @@
 name: stash_club
 description: "Stash Club — Collect. Flex. Stash in. Unofficial companion tracker for the collectible cards of GTA VI."
 publish_to: 'none'
-version: 0.5.0+5
+version: 0.6.0+6
 
 environment:
   sdk: ^3.8.0
@@ -23,6 +23,8 @@ dependencies:
   google_mlkit_translation: ^1.0.3 # traduzione degli spot sul telefono (offline)
   google_mlkit_language_id: ^1.0.3 # riconosce la lingua del testo di uno spot (offline)
   flutter_secure_storage: ^11.2.0 # token di sessione nel portachiavi cifrato (v11: senza il vecchio EncryptedSharedPreferences)
+  # Blocco 0.6.0
+  sensors_plus: ^7.0.0            # inclinazione del telefono per i riflessi delle medaglie
 
 dev_dependencies:
   flutter_test:

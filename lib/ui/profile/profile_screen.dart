@@ -7,6 +7,8 @@ import '../../data/api_client.dart';
 import '../../data/collection_sync.dart';
 import '../../data/friends.dart';
 import '../about/about_page.dart';
+import '../medals/medals_screen.dart';
+import '../trophies/trophies_screen.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/glass.dart';
 import '../widgets/sc_ui.dart';
@@ -54,6 +56,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!scope.session.signedIn || scope.session.needsUsername) return;
       _loadedOnce = true;
       scope.friends.load();
+      scope.medals.refreshStats();
     });
   }
 
@@ -188,6 +191,11 @@ class _SignedOut extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 22),
+        // Le medaglie della collezione funzionano anche senza account.
+        const MedalsStrip(),
+        const SizedBox(height: 12),
+        const TrophiesCard(),
         const SizedBox(height: 14),
         const _AboutRow(),
       ],
@@ -377,6 +385,12 @@ class _SignedIn extends StatelessWidget {
         ),
         const SizedBox(height: 26),
 
+        // Medaglie e trofei
+        const MedalsStrip(),
+        const SizedBox(height: 12),
+        const TrophiesCard(),
+        const SizedBox(height: 26),
+
         // Amici
         const _FriendsSection(),
         const SizedBox(height: 26),
@@ -544,7 +558,14 @@ class _FriendsSection extends StatelessWidget {
         for (final fr in accepted)
           _FriendTile(
             friend: fr,
-            trailing: IconButton(
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              // Mostra i suoi spot sulla mappa (la Shell passa alla scheda Mappa).
+              IconButton(
+                tooltip: scope.lang.so.showOnMap,
+                icon: const Icon(Icons.travel_explore_rounded, color: SC.friend),
+                onPressed: () => f.showOnMap(fr),
+              ),
+              IconButton(
               tooltip: p.removeFriend,
               icon: const Icon(Icons.more_horiz_rounded, color: SC.muted),
               onPressed: () async {
@@ -557,6 +578,7 @@ class _FriendsSection extends StatelessWidget {
                 if (ok) await run(() => f.remove(fr));
               },
             ),
+            ]),
           ),
         if (outgoing.isNotEmpty) ...[
           const SizedBox(height: 10),
